@@ -930,6 +930,13 @@ if (Object.hasOwn(lessons, initialLessonKey)) {
   }
 }
 document.getElementById("lesson-back").addEventListener("click", showHome);
+document.getElementById("start-learning").addEventListener("click", () => {
+  const firstLessonLink = courseNav.querySelector('[data-lesson="addition"]');
+  if (!firstLessonLink) {
+    throw new Error("Missing first lesson link: addition");
+  }
+  firstLessonLink.click();
+});
 document.getElementById("home-link").addEventListener("click", (event) => {
   event.preventDefault();
   showHome();
