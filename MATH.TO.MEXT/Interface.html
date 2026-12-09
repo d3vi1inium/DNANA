@@ -311,8 +311,8 @@
           <div class="intro-mark" aria-hidden="true">π</div>
           <p class="intro-kicker">MATHEPHOBOS · МОНГОЛ ХЭЛЭЭР</p>
           <h1 id="intro-title">Математикийг ойлгомжтой суръя</h1>
-          <p class="intro-copy">Томьёог цээжлэхээс илүү учрыг нь ойлгоё. Бүхэл тоо, бутархайгаас эхлээд алгебр, геометр, хязгаар, уламжлал, интеграл, комбинаторик хүртэл гол сэдвийг томьёо, жишээтэй тайлбарлана.</p>
-          <div class="intro-hint"><strong>Хичээлээ сонгоорой.</strong> Зүүн талын ангиллыг нээгээд сонирхсон хичээл дээр дарна уу. Тайлбар энэ хэсэгт гарна.</div>
+          <p class="intro-copy">Томьёог цээжлэхээс илүү учрыг нь ойлгоё. Бүхэл тоо, бутархайгаас эхлээд алгебр, геометр, хязгаар, уламжлал, интеграл, комбинаторик хүртэл зорилго, бодох арга, нийтлэг алдаа, өөрийгөө шалгах бодлоготойгоор сурна.</p>
+          <div class="intro-hint"><strong>Шалгалтын бэлтгэл.</strong> Эдгээр материал нь MEXT/MIT-ийн албан ёсны элсэлтийн хөтөлбөрийг орлохгүй. Тухайн хөтөлбөрийн шаардлага, жишиг даалгавартай хамт ашиглаарай. Хичээлээ сонгохын тулд зүүн талын ангиллыг нээнэ үү.</div>
         </section>
         <article class="lesson-view" id="lesson-view" hidden aria-labelledby="lesson-title">
           <button class="lesson-back" id="lesson-back" type="button"><span aria-hidden="true">←</span> Бүх хичээл</button>
@@ -327,6 +327,7 @@
           <section class="lesson-content-card" aria-labelledby="lesson-explanation-title">
             <h2 id="lesson-explanation-title">💡 Тайлбар</h2>
             <p id="lesson-explanation"></p>
+            <figure class="lesson-illustration" id="lesson-illustration" hidden></figure>
             <section class="lesson-formula" id="lesson-formula-card" aria-labelledby="lesson-formula-title" hidden>
               <h3 id="lesson-formula-title">Гол томьёо</h3>
               <p class="formula-expression" id="lesson-formula"></p>
@@ -337,17 +338,39 @@
               <p id="lesson-detail-text"></p>
               <ul id="lesson-points"></ul>
             </section>
+            <section class="lesson-study-guide" id="lesson-study-guide" aria-labelledby="lesson-study-guide-title" hidden>
+              <h3 id="lesson-study-guide-title">🎯 Суралцах зорилго ба бодох арга</h3>
+              <p class="study-focus" id="lesson-study-focus"></p>
+              <h4>Дуусгаад чаддаг болох зүйлс</h4>
+              <ul id="lesson-study-objectives"></ul>
+              <h4>Бодлогын арга</h4>
+              <p id="lesson-study-strategy"></p>
+              <h4>Түгээмэл алдаа</h4>
+              <ul id="lesson-study-pitfalls"></ul>
+              <details class="lesson-self-check">
+                <summary>Өөрийгөө шалгах бодлогын хариуг харах</summary>
+                <p class="self-check-question" id="lesson-self-check-question"></p>
+                <p class="self-check-answer" id="lesson-self-check-answer"></p>
+                <p class="self-check-explanation" id="lesson-self-check-explanation"></p>
+              </details>
+            </section>
             <div class="lesson-example">
-              <h3>Жишээ</h3>
+              <h3>Жишээ 1</h3>
               <p id="lesson-example-text"></p>
             </div>
-            <p class="lesson-callout">Ойлголтоо жишээтэй нь хамт уншаад, дараа нь өөрийн үгээр тайлбарлаж үзээрэй.</p>
+            <section class="lesson-worked-examples" id="lesson-worked-examples" aria-label="Алхамтай бодсон жишээнүүд" hidden></section>
+            <p class="lesson-callout">Эхний жишээг үзээд, дараагийн хоёр жишээг алхам бүрээр дагаарай. Дараа нь ижил аргыг өөр бодлогод хэрэглэж үзээрэй.</p>
           </section>
         </article>
       </div>
     </main>
   </div>
 
+  <script src="./lesson-catalog.js" defer></script>
+  <script src="./lesson-guides-foundations.js" defer></script>
+  <script src="./lesson-guides-algebra.js" defer></script>
+  <script src="./lesson-guides-stem.js" defer></script>
+  <script src="./lesson-examples.js" defer></script>
   <script src="./lesson.js" defer></script>
 </body>
 </html>

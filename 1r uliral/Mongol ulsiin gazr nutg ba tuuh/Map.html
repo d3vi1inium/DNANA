@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f4f2e9">
+    <meta name="description" content="Монгол орны газар нутаг, байгалийн бүс, түүхийн товчоон.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mongolian&display=swap" rel="stylesheet">
+    <title data-i18n="page.map.title">Монгол орон | Газар нутаг ба түүх</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #593d33;
+            --muted: #5e6d62;
+            --paper: #f4f2e9;
+            --green: #4f3117;
+            --green-dark: #382210;
+            --brand-color: #382210;
+            --red: #c54c35;
+            --gold: #e2b654;
+            --line: #d8d8ca;
+            --surface: #e8e9df;
+            font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        }
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+            --ink: #e7e4dc;
+            --muted: #b8c0b5;
+            --paper: #171b18;
+            --green: #e3c47b;
+            --green-dark: #111713;
+            --brand-color: #e7e4dc;
+            --red: #e9957e;
+            --gold: #e8cb80;
+            --line: #444a42;
+            --surface: #252b25;
+        }
+        :root[data-theme="dark"] body * { color: #e7e4dc; }
+        :root[data-theme="dark"] body h1,
+        :root[data-theme="dark"] body h2,
+        :root[data-theme="dark"] body h3 { color: #f3f0e8; }
+        :root[data-theme="dark"] body .hero-copy,
+        :root[data-theme="dark"] body .map-total,
+        :root[data-theme="dark"] body .region-facts dt,
+        :root[data-theme="dark"] body .region-note,
+        :root[data-theme="dark"] body .map-attribution,
+        :root[data-theme="dark"] body .dialog-fact,
+        :root[data-theme="dark"] body .history-intro p:last-child,
+        :root[data-theme="dark"] body .era p { color: var(--muted); }
+        :root[data-theme="dark"] body .section-label,
+        :root[data-theme="dark"] body .eyebrow,
+        :root[data-theme="dark"] body .era time,
+        :root[data-theme="dark"] body .brand-mark,
+        :root[data-theme="dark"] body footer a { color: var(--gold); }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { margin: 0; background: var(--paper); color: var(--ink); }
+        a { color: inherit; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 76px;
+            padding: 0 7vw;
+            border-bottom: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--brand-color);
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-decoration: none;
+        }
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            aspect-ratio: 1;
+            place-items: center;
+            border: 1px solid var(--red);
+            color: var(--red);
+            font-family: Georgia, serif;
+            font-size: 20px;
+        }
+        nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 38px); }
+        .header-controls { display: flex; align-items: center; gap: 8px; }
+        .header-control {
+            min-height: 36px;
+            padding: 7px 10px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .header-control:hover, .header-control:focus-visible { border-color: var(--red); color: var(--red); }
+        nav a {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 650;
+            text-decoration: none;
+        }
+        nav a:hover, nav a:focus-visible { color: var(--red); }
+
+        .hero {
+            position: relative;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            gap: 12px;
+            min-height: calc(100svh - 76px);
+            padding: 24px 6vw 30px;
+            overflow: hidden;
+            background: var(--green-dark);
+            color: #f8f5eb;
+        }
+        .map-heading, .map-workspace { position: relative; z-index: 1; }
+        .map-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .map-heading .eyebrow { justify-content: flex-start; margin-bottom: 8px; }
+        .map-heading h1 {
+            max-width: none;
+            margin: 0;
+            font-size: clamp(30px, 3.2vw, 46px);
+            text-align: left;
+        }
+        .map-heading h1 span:first-child { color: #f8f5eb; }
+        .map-heading h1 span:last-child { color: var(--gold); }
+        .map-total { margin: 0 0 6px; color: #d3ded4; font-size: 12px; }
+        .map-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(230px, 275px);
+            gap: clamp(20px, 3vw, 44px);
+            align-items: center;
+            min-height: 0;
+        }
+        .map-view { position: relative; display: grid; min-width: 0; place-items: center; }
+        .aimag-map { display: block; width: 100%; max-height: min(66vh, 650px); overflow: visible; }
+        .region-shape {
+            fill: #bd965b;
+            fill-rule: evenodd;
+            stroke: #382210;
+            stroke-width: 1.4;
+            vector-effect: non-scaling-stroke;
+            cursor: pointer;
+            transition: fill .16s ease, filter .16s ease;
+        }
+        .region-shape:hover, .region-shape:focus-visible, .region-shape.is-active {
+            fill: #e2b654;
+            filter: drop-shadow(0 2px 5px #100a0680);
+        }
+        .region-shape:focus-visible { outline: none; stroke: #fff8e8; stroke-width: 2.5; }
+        .map-attribution { position: absolute; right: 4px; bottom: 0; margin: 0; color: #d3c6ae; font-size: 10px; }
+        .map-attribution a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+        .map-error { color: #fff8e8; font-size: 14px; }
+        .region-info {
+            padding: 22px;
+            border-left: 3px solid var(--red);
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .region-info .section-label { margin-top: 0; }
+        .region-info h2 { color: var(--green-dark); font-size: 27px; }
+        .region-facts { margin: 16px 0 0; border-top: 1px solid var(--line); }
+        .region-facts div { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+        .region-facts dt { color: var(--muted); }
+        .region-facts dd { margin: 0; color: var(--green-dark); font-weight: 750; text-align: right; }
+        .region-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+        .hero-script {
+            position: absolute;
+            top: 50%;
+            z-index: 0;
+            margin: 0;
+            color: #fff8e8;
+            font-family: "Mongolian Baiti", "Noto Sans Mongolian", serif;
+            font-size: clamp(28px, 2.2vw, 40px);
+            line-height: 1.5;
+            opacity: .38;
+            transform: translateY(-50%);
+            writing-mode: vertical-lr;
+            text-orientation: mixed;
+            pointer-events: none;
+        }
+        .hero-script-left { left: clamp(20px, 4vw, 58px); }
+        .hero-script-right { right: clamp(20px, 4vw, 58px); }
+        .aimag-dialog {
+            width: min(480px, calc(100% - 32px));
+            padding: 0;
+            border: 1px solid var(--line);
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .aimag-dialog::backdrop { background: #1b100acc; backdrop-filter: blur(3px); }
+        .dialog-content { padding: clamp(24px, 5vw, 38px); }
+        .dialog-top { display: flex; align-items: start; justify-content: space-between; gap: 20px; }
+        .dialog-top h2 { color: var(--green-dark); font-size: 34px; }
+        .dialog-close {
+            display: grid;
+            width: 36px;
+            aspect-ratio: 1;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+            font-size: 22px;
+            cursor: pointer;
+        }
+        .dialog-close:hover { border-color: var(--red); color: var(--red); }
+        .dialog-fact { margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+        .dialog-more {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding: 11px 15px;
+            background: var(--green-dark);
+            color: #f8f5eb;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .dialog-more:hover, .dialog-more:focus-visible { background: var(--red); }
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 0 24px;
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+        .eyebrow::before { width: 26px; height: 1px; background: currentColor; content: ""; }
+        h1 {
+            max-width: 680px;
+            margin: 0 auto;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(44px, 6.2vw, 82px);
+            font-weight: 500;
+            line-height: 1.02;
+        }
+        h1 span { color: var(--gold); }
+        .hero-copy {
+            max-width: 760px;
+            margin: 25px auto 30px;
+            color: #d3ded4;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        .hero-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            padding: 13px 17px;
+            border: 1px solid #82968a;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .2s ease, border-color .2s ease;
+        }
+        .hero-link:hover { border-color: var(--gold); background: #ffffff12; }
+        .hero-link span { color: var(--gold); font-size: 18px; }
+        .hero-facts {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            width: min(100%, 820px);
+            margin: clamp(24px, 4vh, 40px) auto 0;
+            border-top: 1px solid #82968a;
+        }
+        .hero-facts div { min-width: 0; padding: 17px 14px 0; }
+        .hero-facts div + div { border-left: 1px solid #82968a; }
+        .hero-facts strong {
+            display: block;
+            color: var(--gold);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(18px, 2vw, 25px);
+            font-weight: 500;
+        }
+        .hero-facts span { display: block; margin-top: 6px; color: #d3ded4; font-size: 11px; line-height: 1.5; }
+        .map-frame {
+            overflow: hidden;
+            min-height: 360px;
+            border: 1px solid #789083;
+            background: #dce1d7;
+        }
+        .map-frame iframe { display: block; width: 100%; height: 390px; border: 0; }
+        .map-caption {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f4f2e9;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .intro {
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            gap: 8vw;
+            padding: 88px 12vw;
+            border-bottom: 1px solid var(--line);
+        }
+        .section-label { margin: 5px 0 14px; color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+        h2 {
+            margin: 0;
+            color: var(--green-dark);
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(30px, 4vw, 48px);
+            font-weight: 500;
+            line-height: 1.12;
+        }
+        .intro-text { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            margin-top: 28px;
+            background: var(--line);
+            border: 1px solid var(--line);
+        }
+        .fact { padding: 15px 16px; background: var(--paper); }
+        .fact strong { display: block; color: var(--green); font-family: Georgia, serif; font-size: 23px; font-weight: 500; }
+        .fact span { color: var(--muted); font-size: 11px; }
+
+        .regions { padding: 76px 7vw 88px; }
+        .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+        .section-heading .section-label { margin: 0 0 12px; }
+        .region-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+        .region {
+            min-height: 166px;
+            padding: 22px 22px 18px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .region + .region { padding-left: 22px; border-left: 1px solid var(--line); }
+        .region-index { color: var(--red); font-size: 11px; font-weight: 750; }
+        .region h3 { margin: 16px 0 8px; color: var(--green-dark); font-family: Georgia, serif; font-size: 22px; font-weight: 500; }
+        .region p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+        .history {
+            display: grid;
+            grid-template-columns: .65fr 1.35fr;
+            gap: 7vw;
+            padding: 78px 12vw 90px;
+            background: var(--surface);
+        }
+        .history-intro p:last-child { max-width: 280px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+        .timeline { border-top: 1px solid var(--line); }
+        .era { display: grid; grid-template-columns: 105px 1fr; gap: 20px; padding: 19px 0; border-bottom: 1px solid var(--line); }
+        .era time { color: var(--red); font-size: 12px; font-weight: 800; }
+        .era h3 { margin: 0 0 5px; color: var(--green-dark); font-family: Georgia, serif; font-size: 19px; font-weight: 500; }
+        .era p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+        footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 7vw; background: var(--green-dark); color: #d3ded4; font-size: 11px; }
+        footer a { color: var(--gold); text-decoration: none; }
+
+        @media (max-width: 760px) {
+            .topbar { min-height: 68px; padding: 0 5vw; }
+            .brand { font-size: 11px; }
+            nav { gap: 14px; }
+            nav a { font-size: 11px; }
+            .hero { min-height: calc(100svh - 68px); gap: 16px; padding: 22px 5vw 26px; }
+            .hero-script { display: none; }
+            .map-heading { align-items: start; flex-direction: column; gap: 6px; }
+            .map-heading h1 { font-size: clamp(28px, 7vw, 38px); }
+            .map-workspace { grid-template-columns: 1fr; gap: 8px; }
+            .aimag-map { max-height: 43vh; }
+            .region-info { padding: 13px 16px; }
+            .region-info h2 { font-size: 21px; }
+            .region-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .region-facts div { display: block; border: 0; }
+            .region-facts dd { margin-top: 4px; text-align: left; }
+            .region-note { margin-top: 8px; }
+            .map-attribution { position: static; justify-self: end; margin-top: 6px; }
+            .intro, .history { grid-template-columns: 1fr; gap: 24px; padding: 58px 7vw; }
+            .regions { padding: 58px 7vw 64px; }
+            .region-grid { grid-template-columns: repeat(2, 1fr); }
+            .region { padding: 18px 12px 18px 0; }
+            .region + .region { padding-left: 12px; }
+            .region:nth-child(3) { padding-left: 0; border-left: 0; }
+            .section-heading { align-items: start; flex-direction: column; }
+        }
+        @media (max-width: 430px) {
+            .topbar { align-items: flex-start; flex-direction: column; gap: 12px; padding: 15px 6vw; }
+            nav { width: 100%; justify-content: space-between; }
+            .facts { grid-template-columns: 1fr; }
+            .fact { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+            .era { grid-template-columns: 78px 1fr; gap: 12px; }
+            footer { flex-direction: column; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar" id="top">
+        <a class="brand" href="Main.html" aria-label="Монгол орон, нүүр хуудас" data-i18n-aria="brand.aria">
+            <span class="brand-mark" aria-hidden="true">М</span>
+            <span data-i18n="brand.name" data-i18n-html>МОНГОЛ ОРОН<br>ГАЗАР НУТАГ БА ТҮҮХ</span>
+        </a>
+        <nav aria-label="Үндсэн цэс" data-i18n-aria="nav.aria">
+            <a href="#tuuh" data-i18n="nav.history">Түүхийн товчоо</a>
+            <div class="header-controls">
+                <button class="header-control" id="theme-toggle" type="button" aria-label="Харанхуй горим" title="Харанхуй горим">☾</button>
+                <button class="header-control" id="language-toggle" type="button">English</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" id="Main">
+            <p class="hero-script hero-script-left" lang="mn-Mong" aria-hidden="true">ᠮᠣᠩᠭᠣᠯ ᠤᠯᠤᠰ</p>
+            <p class="hero-script hero-script-right" lang="mn-Mong" aria-hidden="true">ᠡᠬᠡ ᠣᠷᠣᠨ</p>
+            <header class="map-heading">
+                <div>
+                    <p class="eyebrow" data-i18n="map.eyebrow">Төв Азийн уудам нутаг</p>
+                    <h1><span data-i18n="map.title.country">Монголын</span> <span data-i18n="map.title.regions">аймгууд</span></h1>
+                </div>
+                <p class="map-total" data-i18n="map.total">21 аймаг · нийслэл Улаанбаатар</p>
+            </header>
+            <div class="map-workspace">
+                <div class="map-view">
+                    <svg class="aimag-map" id="aimag-map" viewBox="0 0 1000 520" role="group" aria-label="Монгол Улсын 21 аймаг болон нийслэлийн газрын зураг" data-i18n-aria="map.aria">
+                        <g id="aimag-regions"></g>
+                    </svg>
+                    <p class="map-attribution"><a href="https://www.geoboundaries.org/" target="_blank" rel="noreferrer" data-i18n="map.attribution">Хилийн өгөгдөл: geoBoundaries · ODbL 1.0</a></p>
+                    <p class="map-error" id="map-error" role="alert" hidden data-i18n="map.error">Газрын зургийн мэдээллийг ачаалж чадсангүй.</p>
+                </div>
+                <aside class="region-info" id="region-info" aria-live="polite" aria-atomic="true">
+                    <p class="section-label" id="region-tag" data-i18n="map.country.label">МОНГОЛ УЛС</p>
+                    <h2 id="region-title" data-i18n="map.country.name">Монгол Улс</h2>
+                    <dl class="region-facts">
+                        <div><dt data-i18n="map.administration">Засаг захиргаа</dt><dd id="region-capital" data-i18n="map.administration.value">21 аймаг, нийслэл</dd></div>
+                        <div><dt data-i18n="map.population">Хүн ам</dt><dd id="region-population" data-i18n="map.population.value">~3.5 сая</dd></div>
+                        <div><dt data-i18n="map.area">Газар нутаг</dt><dd id="region-area" data-i18n="map.area.value">1,564,116 км²</dd></div>
+                    </dl>
+                    <p class="region-note" id="region-note" data-i18n="map.instruction">Хилийн бүс дээр очиж тухайн аймгийн товч мэдээллийг хараарай.</p>
+                </aside>
+            </div>
+        </section>
+        <section class="history" id="tuuh">
+            <div class="history-intro">
+                <p class="section-label" data-i18n="history.label">/ ТҮҮХИЙН ТОВЧООН</p>
+                <h2 data-i18n="history.title" data-i18n-html>Цаг хугацааны<br>мөрөөр</h2>
+                <p data-i18n="history.description">Нүүдэлчдийн өв соёл, төрт ёсны уламжлал өнөөгийн Монгол орныг бүтээлцжээ.</p>
+            </div>
+            <div class="timeline">
+                <article class="era"><time data-i18n="timeline.xiongnu.date">МЭӨ III зуун</time><div><h3 data-i18n="timeline.xiongnu.title">Хүннү гүрэн</h3><p data-i18n="timeline.xiongnu.description">Төв Азид хүчирхэг нүүдэлчин төр улс бүрэлдэв.</p></div></article>
+                <article class="era"><time data-i18n="timeline.empire.date">1206 он</time><div><h3 data-i18n="timeline.empire.title">Их Монгол Улс</h3><p data-i18n="timeline.empire.description">Тэмүжин Их Монгол Улсыг байгуулж, Чингис хаанд өргөмжлөгдөв.</p></div></article>
+                <article class="era"><time data-i18n="timeline.independence.date">1911 он</time><div><h3 data-i18n="timeline.independence.title">Тусгаар тогтнол</h3><p data-i18n="timeline.independence.description">Монголчууд тусгаар тогтнолоо сэргээн тунхаглав.</p></div></article>
+                <article class="era"><time data-i18n="timeline.democracy.date">1990 он</time><div><h3 data-i18n="timeline.democracy.title">Ардчилсан өөрчлөлт</h3><p data-i18n="timeline.democracy.description">Монгол Улс ардчилсан тогтолцоонд тайван замаар шилжив.</p></div></article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span data-i18n="footer.brand">Монгол орон · Газар нутаг ба түүх</span>
+        <a href="#top" data-i18n="footer.top">Дээш буцах ↑</a>
+    </footer>
+    <dialog class="aimag-dialog" id="aimag-dialog" aria-labelledby="dialog-title">
+        <div class="dialog-content">
+            <div class="dialog-top">
+                <div><p class="section-label" id="dialog-tag" data-i18n="dialog.tag">АЙМГИЙН МЭДЭЭЛЭЛ</p><h2 id="dialog-title">Аймаг</h2></div>
+                <button class="dialog-close" type="button" aria-label="Хаах" data-i18n-aria="dialog.close">×</button>
+            </div>
+            <dl class="region-facts">
+                <div><dt data-i18n="dialog.capital">Төв</dt><dd id="dialog-capital"></dd></div>
+                <div><dt data-i18n="dialog.population">Хүн ам</dt><dd id="dialog-population"></dd></div>
+                <div><dt data-i18n="dialog.area">Газар нутаг</dt><dd id="dialog-area"></dd></div>
+            </dl>
+            <p class="dialog-fact" id="dialog-fact"></p>
+            <a class="dialog-more" id="dialog-more" href="Aimag.html"><span data-i18n="dialog.more">Дэлгэрэнгүй мэдээлэл, түүх</span> <span aria-hidden="true">→</span></a>
+        </div>
+    </dialog>
+    <script src="AimagData.js"></script>
+    <script src="SiteSettings.js"></script>
+    <script>
+        const aimagData = window.aimagData;
+
+        const mapGroup = document.querySelector("#aimag-regions");
+        const mapError = document.querySelector("#map-error");
+        const dialog = document.querySelector("#aimag-dialog");
+        const closeButton = dialog.querySelector(".dialog-close");
+        const moreLink = document.querySelector("#dialog-more");
+        let currentFeature = null;
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const bounds = { west: 87.5, east: 120.5, south: 41, north: 52.7 };
+        const mapWidth = 1000;
+        const mapHeight = 520;
+        const earthRadiusKm = 6371.0088;
+
+        function project([longitude, latitude]) {
+            const x = (longitude - bounds.west) / (bounds.east - bounds.west) * mapWidth;
+            const y = (bounds.north - latitude) / (bounds.north - bounds.south) * mapHeight;
+            return [x, y];
+        }
+
+        function geometryToPath(geometry) {
+            const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+            return polygons.flatMap((polygon) => polygon).map((ring) => ring.map((point, index) => {
+                const [x, y] = project(point);
+                return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+            }).join(" ") + " Z").join(" ");
+        }
+
+        function ringArea(ring) {
+            let sum = 0;
+            for (let index = 0; index < ring.length - 1; index += 1) {
+                const [lon1, lat1] = ring[index].map((value) => value * Math.PI / 180);
+                const [lon2, lat2] = ring[index + 1].map((value) => value * Math.PI / 180);
+                sum += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+            }
+            return Math.abs(sum * earthRadiusKm * earthRadiusKm / 2);
+        }
+
+        function geometryArea(geometry) {
+            const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+            const area = polygons.reduce((total, polygon) => total + ringArea(polygon[0]) - polygon.slice(1).reduce((holes, ring) => holes + ringArea(ring), 0), 0);
+            return Math.round(Math.abs(area) / 100) * 100;
+        }
+
+        function setText(id, value) {
+            document.querySelector(id).textContent = value;
+        }
+
+        function updateRegion(feature, details = false) {
+            currentFeature = feature;
+            const code = feature.properties.shapeISO;
+            const baseInfo = aimagData[code] || {
+                name: feature.properties.shapeName,
+                capital: "Мэдээлэлгүй",
+                population: "Мэдээлэлгүй",
+                fact: "Монгол Улсын засаг захиргааны нэгж."
+            };
+            const info = window.siteSettings.language === "en" && window.aimagDataEn[code]
+                ? { ...baseInfo, ...window.aimagDataEn[code] }
+                : baseInfo;
+            const area = `${geometryArea(feature.geometry).toLocaleString(window.siteSettings.language === "en" ? "en-US" : "mn-MN")} km²`;
+
+            setText("#region-tag", window.siteSettings.translate(code === "MN-1" ? "city.label" : "region.label"));
+            setText("#region-title", info.name);
+            setText("#region-capital", info.capital);
+            setText("#region-population", info.population);
+            setText("#region-area", area);
+            setText("#region-note", info.fact);
+
+            if (details) {
+                setText("#dialog-tag", window.siteSettings.translate(code === "MN-1" ? "city.label" : "dialog.tag"));
+                setText("#dialog-title", info.name);
+                setText("#dialog-capital", info.capital);
+                setText("#dialog-population", `${info.population} · ${window.siteSettings.translate("population.census")}`);
+                setText("#dialog-area", area);
+                setText("#dialog-fact", info.fact);
+                moreLink.href = `Aimag.html?code=${encodeURIComponent(code)}`;
+                dialog.showModal();
+            }
+        }
+
+        function activateRegion(path, feature, openDialog = false) {
+            mapGroup.querySelectorAll(".region-shape.is-active").forEach((active) => active.classList.remove("is-active"));
+            path.classList.add("is-active");
+            updateRegion(feature, openDialog);
+        }
+
+        async function loadAimagMap() {
+            const dataUrl = "https://media.githubusercontent.com/media/wmgeolab/geoBoundaries/9469f09592ced973a3448cf66b6100b741b64c0d/releaseData/gbOpen/MNG/ADM1/geoBoundaries-MNG-ADM1_simplified.geojson";
+            try {
+                const response = await fetch(dataUrl);
+                if (!response.ok) throw new Error("Map data unavailable");
+                const geojson = await response.json();
+                geojson.features.forEach((feature) => {
+                    const path = document.createElementNS(svgNamespace, "path");
+                    const info = aimagData[feature.properties.shapeISO];
+                    path.setAttribute("d", geometryToPath(feature.geometry));
+                    path.setAttribute("class", "region-shape");
+                    path.setAttribute("tabindex", "0");
+                    path.setAttribute("role", "button");
+                    path.setAttribute("aria-haspopup", "dialog");
+                    path.dataset.regionCode = feature.properties.shapeISO;
+                    path.dataset.fallbackName = feature.properties.shapeName;
+                    const regionName = window.siteSettings.language === "en"
+                        ? window.aimagDataEn[feature.properties.shapeISO]?.name || feature.properties.shapeName
+                        : info?.name || feature.properties.shapeName;
+                    path.setAttribute("aria-label", `${regionName}: ${window.siteSettings.translate("dialog.more")}`);
+                    path.addEventListener("pointerenter", () => activateRegion(path, feature));
+                    path.addEventListener("focus", () => activateRegion(path, feature));
+                    path.addEventListener("click", () => activateRegion(path, feature, true));
+                    path.addEventListener("keydown", (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            activateRegion(path, feature, true);
+                        }
+                    });
+                    mapGroup.append(path);
+                });
+            } catch (error) {
+                mapError.hidden = false;
+            }
+        }
+
+        closeButton.addEventListener("click", () => dialog.close());
+        document.addEventListener("site-language-change", () => {
+            if (currentFeature) {
+                updateRegion(currentFeature, dialog.open);
+            }
+            mapGroup.querySelectorAll(".region-shape").forEach((path) => {
+                const code = path.dataset.regionCode;
+                const name = window.siteSettings.language === "en"
+                    ? window.aimagDataEn[code]?.name || path.dataset.fallbackName
+                    : aimagData[code]?.name || path.dataset.fallbackName;
+                path.setAttribute("aria-label", `${name}: ${window.siteSettings.translate("dialog.more")}`);
+            });
+        });
+        dialog.addEventListener("click", (event) => {
+            if (event.target === dialog) dialog.close();
+        });
+        loadAimagMap();
+    </script>
+</body>
+</html>

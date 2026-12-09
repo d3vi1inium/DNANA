@@ -1,552 +1,780 @@
-const lessons = {
-  addition: {
-    title: "Нэмэх үйлдэл",
-    summary: "Тоонуудыг нийлүүлж тоолох",
-    symbol: "+",
-    explanation: "Нэмэх гэдэг нь хоёр буюу түүнээс олон тоог нийлүүлж, нийт хэд болсныг олох үйлдэл юм. Нэмэхдээ + тэмдэг хэрэглэнэ.",
-    formula: "a + b = b + a;  (a + b) + c = a + (b + c)",
-    formulaNote: "Нэмэгдэхүүний байрыг солих, бүлэглэхэд нийлбэр өөрчлөгдөхгүй.",
-    example: "3 алим дээр 2 алим нэмбэл нийт 3 + 2 = 5 алим болно.",
-  },
-  subtraction: {
-    title: "Хасах үйлдэл",
-    summary: "Тооны зөрүүг олж сурах",
-    symbol: "−",
-    explanation: "Хасах гэдэг нь нэг тооноос нөгөө тоог авч, хэд үлдсэнийг олох үйлдэл юм. Хасахдаа − тэмдэг хэрэглэнэ.",
-    formula: "a − b = a + (−b)",
-    formulaNote: "Хасахыг эсрэг тоог нэмэх гэж ойлгож болно. Хасах үйлдэлд тоонуудын байрыг сольж болохгүй.",
-    example: "8 бөмбөлгөөс 3-ыг өгвөл 8 − 3 = 5 бөмбөлөг үлдэнэ.",
-  },
-  multiplication: {
-    title: "Үржих үйлдэл",
-    summary: "Ижил тоог давтан нэмэх",
-    symbol: "×",
-    explanation: "Үржих гэдэг нь ижил тоог хэд хэдэн удаа нэмэхийг товч илэрхийлнэ. Үржихдээ × тэмдэг хэрэглэнэ.",
-    formula: "a × b = b × a;  a × (b + c) = a×b + a×c",
-    formulaNote: "Үржүүлэхэд үржигдэхүүний байрыг сольж болно. Мөн нийлбэрт үржүүлэхдээ үржигдэхүүнийг гишүүн бүрт тараана.",
-    example: "3 уутанд тус бүр 2 чихэр байвал 2 + 2 + 2 = 3 × 2 = 6 чихэр.",
-  },
-  division: {
-    title: "Хуваах үйлдэл",
-    summary: "Тэнцүү хэсгүүдэд хуваарилах",
-    symbol: "÷",
-    explanation: "Хуваах гэдэг нь зүйлийг тэнцүү хэсгүүдэд хуваарилахад нэг хэсэгт хэд ногдохыг олох үйлдэл юм. Хуваахдаа ÷ тэмдэг хэрэглэнэ.",
-    formula: "a = b × q + r,  0 ≤ r < |b|",
-    formulaNote: "b ≠ 0. q нь ноогдвор, r нь үлдэгдэл. Үлдэгдэл 0 бол хуваалт яг таг хуваагдана.",
-    example: "12 чихрийг 3 хүүхдэд тэнцүү хуваавал хүүхэд бүр 12 ÷ 3 = 4 чихэр авна.",
-  },
-  integers: {
-    title: "Бүхэл тоо",
-    summary: "Сөрөг тоо, тэг, эерэг тоог ойлгох",
-    symbol: "ℤ",
-    explanation: "Бүхэл тоонд эерэг бүхэл тоо, сөрөг бүхэл тоо болон тэг орно. Эдгээр нь бутархай хэсэггүй тоонууд бөгөөд тоон шулуун дээр зүүнээс баруун тийш өснө.",
-    formula: "ℤ = {…, −3, −2, −1, 0, 1, 2, 3, …}",
-    formulaNote: "Тооны шулуун дээр 0-ээс баруун талд эерэг, зүүн талд сөрөг тоонууд байрлана.",
-    detail: "Тооны эсрэг тоо нь 0-ээс ижил зайд, эсрэг талд байрладаг. Тиймээс 5-ын эсрэг тоо −5 бөгөөд нийлбэр нь 0 болно. Абсолют утга |a| нь тухайн тооны 0-ээс зайг илэрхийлдэг.",
-    points: ["0 нь эерэг ч биш, сөрөг ч биш.", "|−7| = 7, харин |7| = 7.", "−2 нь −5-аас их: тоон шулуун дээр илүү баруун талд байна."],
-    example: "−4, −1, 0, 3 нь бүхэл тоо. Харин 1/2 болон 2.5 нь бүхэл тоо биш.",
-  },
-  integerAddition: {
-    title: "Бүхэл тоог нэмэх, хасах",
-    summary: "Эерэг ба сөрөг тоог тоон шулуунаар бодох",
-    symbol: "±",
-    explanation: "Нэмэхийг тоон шулуун дээр хөдөлгөөн гэж төсөөлж болно: эерэг тоо нэмэхэд баруун тийш, сөрөг тоо нэмэхэд зүүн тийш явна. Хасах үйлдлийг эсрэг тоог нэмэх болгон хувиргаж болно.",
-    formula: "a − b = a + (−b)",
-    formulaNote: "Ижил тэмдэгтэй тоонуудын абсолют утгыг нэмээд тэмдгийг хэвээр үлдээнэ. Өөр тэмдэгтэй тоонуудын абсолют утгыг хасаад их абсолют утгатай тооны тэмдгийг авна.",
-    detail: "Сөрөг тоог хасах нь эсрэг чиглэлд шилжихтэй адил. Иймээс −3 − (−5) нь −3 + 5 болж, утга нь 2 гарна.",
-    points: ["(−4) + (−3) = −7: ижил тэмдэгтэй тул абсолют утгуудыг нэмнэ.", "(−8) + 5 = −3: абсолют утгуудыг хасаад 8-ын тэмдгийг авна.", "6 − (−2) = 6 + 2 = 8: сөрөг тоог хасахад нэмэх болно."],
-    example: "−3 + 7 = 4. Тоон шулуун дээр −3-аас эхлээд 7 нэгж баруун тийш шилжинэ.",
-  },
-  integerMultiplication: {
-    title: "Бүхэл тоог үржүүлэх, хуваах",
-    summary: "Тэмдгийн дүрмээр үржвэрийн тэмдгийг тогтоох",
-    symbol: "× ÷",
-    explanation: "Бүхэл тоонуудыг үржүүлэх, хуваахдаа эхлээд абсолют утгуудыг үйлдээд, дараа нь тэмдгийг тогтооно. Ижил тэмдэгтэй хоёр тооны үржвэр эерэг, өөр тэмдэгтэй хоёр тооны үржвэр сөрөг.",
-    formula: "(+)×(+) = +; (−)×(−) = +; (+)×(−) = −",
-    formulaNote: "Хуваахад ч тэмдгийн ижил дүрэм үйлчилнэ. Харин 0-д хуваах боломжгүй.",
-    detail: "Сөрөг тоог үржүүлэх нь эсрэг чиглэлийг өөрчлөх санаатай холбоотой. Хоёр удаа чиглэлээ эсрэг болговол эх чиглэлдээ буцаж ирдэг тул (−)×(−) эерэг болдог.",
-    points: ["(−4)×3 = −12: тэмдэг өөр тул хариу сөрөг.", "(−4)×(−3) = 12: тэмдэг ижил тул хариу эерэг.", "0 ÷ 5 = 0 боловч 5 ÷ 0 тодорхойлогдохгүй."],
-    example: "(−6)×(−2) = 12, харин (−12)÷3 = −4.",
-  },
-  fractions: {
-    title: "Энгийн бутархай",
-    summary: "Бүхлийг тэнцүү хэсгээр илэрхийлэх",
-    symbol: "½",
-    explanation: "Бутархай нь бүхлийг тэнцүү хуваасан хэсгийг илэрхийлнэ. Хүртвэр нь авсан хэсгийг, хуваарь нь бүхлийг хэд хуваасныг заана.",
-    formula: "a/b + c/d = (ad + bc)/bd",
-    formulaNote: "Хуваарь нь 0 байж болохгүй. Нэмэх, хасахын өмнө бутархайнуудыг ижил хуваарьтай болгоно.",
-    detail: "Хуваарь ижил бол хүртвэрүүдийг хооронд нь нэмж, хуваарийг хэвээр үлдээнэ. Хуваарь өөр бол ижил хуваарь болгон өргөтгөсний дараа нэмнэ.",
-    points: ["2/5 + 1/5 = 3/5.", "1/2 + 1/3 = 3/6 + 2/6 = 5/6.", "Бутархайг хураахдаа хүртвэр, хуваарийг ижил тоонд хуваана."],
-    example: "Бялууг 4 тэнцүү хуваагаад 3 хэсгийг авбал 3/4 болно.",
-  },
-  decimals: {
-    title: "Аравтын бутархай",
-    summary: "Аравтын орны утгыг ойлгох",
-    symbol: "0.1",
-    explanation: "Аравтын бутархай нь бүхлийн аравны, зууны зэрэг хэсгийг аравтын таслалаар тэмдэглэдэг. Таслалын дараах эхний орон аравны хэсгийг илэрхийлнэ.",
-    example: "0.7 нь долоон аравны нэг буюу 7/10-тай тэнцүү.",
-  },
-  percentages: {
-    title: "Хувь",
-    summary: "Зууны нэгжээр хэмжих",
-    symbol: "%",
-    explanation: "Хувь гэдэг нь зууны нэг хэсгийг илэрхийлдэг хэмжүүр юм. Хувийг бутархай эсвэл аравтын тоонд хувиргаж бодож болно.",
-    formula: "Хувь = (хэсэг ÷ нийт) × 100%",
-    formulaNote: "Тооноос p% олохдоо тухайн тоог p/100-аар үржүүлнэ.",
-    detail: "Хувь нь өөр өөр хэмжээтэй бүхлийн хэсгүүдийг ижил зууны нэгжээр харьцуулахад тусалдаг. Жишээ нь, 25% гэдэг нь 100 хэсгээс 25 буюу дөрөвний нэг юм.",
-    example: "50% = 50/100 = 0.5. Тэгэхээр 80-ийн 50% нь 80 × 0.5 = 40.",
-  },
-  variable: {
-    title: "Хувьсагч гэж юу вэ?",
-    summary: "Үсгээр тэмдэглэсэн тоог ойлгох",
-    symbol: "x",
-    explanation: "Хувьсагч гэдэг нь утга нь өөрчлөгдөж болох тоог үсгээр тэмдэглэсэн хэлбэр юм. x, y зэрэг үсгийг ихэвчлэн үл мэдэгдэх тоог илэрхийлэхэд хэрэглэнэ.",
-    example: "x + 3 = 7 бол x нь 4 байна.",
-  },
-  equation: {
-    title: "Энгийн тэгшитгэл",
-    summary: "Үл мэдэгдэх тоог олох",
-    symbol: "=",
-    explanation: "Тэгшитгэл нь хоёр илэрхийлэл тэнцүү гэдгийг харуулна. Тэнцүү байдлыг хадгалан хоёр талд ижил үйлдэл хийж үл мэдэгдэх тоог олно.",
-    formula: "a x + b = c  ⟹  x = (c − b)/a  (a ≠ 0)",
-    formulaNote: "Үл мэдэгдэхийг ганцаардуулахдаа тэнцэтгэлийн хоёр талд ижил үйлдлийг хийнэ.",
-    detail: "Тэнцэтгэлийн хоёр талыг жинлүүрийн хоёр таваг гэж төсөөл. Нэг талд хийсэн үйлдлийг нөгөө талд мөн хийвэл тэнцвэр хадгалагдана.",
-    points: ["Эхлээд x-тэй гишүүнийг үлдээнэ.", "Нэмэх, хасахыг урвуу үйлдлээр арилгана.", "Шийдийг анхны тэгшитгэлд орлуулж шалгана."],
-    example: "x + 5 = 9. Хоёр талаас 5-ыг хасвал x = 4.",
-  },
-  perimeter: {
-    title: "Периметр",
-    summary: "Дүрсний хүрээний уртыг олох",
-    symbol: "P",
-    explanation: "Периметр гэдэг нь дүрсний бүх талын уртын нийлбэр буюу хүрээг тойрсон нийт урт юм.",
-    formula: "Тэгш өнцөгт: P = 2(урт + өргөн)",
-    formulaNote: "Периметрийг уртын нэгжээр бичнэ. Жишээ нь см, м.",
-    example: "Урт нь 5 см, өргөн нь 3 см тэгш өнцөгтийн периметр 5 + 3 + 5 + 3 = 16 см.",
-  },
-  area: {
-    title: "Талбай",
-    summary: "Дүрсний эзэлж буй хэмжээг олох",
-    symbol: "A",
-    explanation: "Талбай нь хавтгай дүрс хэр их зай эзэлж байгааг хэмждэг. Тэгш өнцөгтийн талбайг уртыг өргөнөөр үржүүлж олно.",
-    formula: "Тэгш өнцөгт: A = урт × өргөн\nГурвалжин: A = (суурь × өндөр) ÷ 2",
-    formulaNote: "Талбайг квадрат нэгжээр бичнэ. Жишээ нь см², м².",
-    example: "Урт нь 5 см, өргөн нь 3 см бол талбай нь 5 × 3 = 15 см².",
-  },
-  function: {
-    title: "Функц гэж юу вэ?",
-    summary: "Оролтын тооноос гаралтын утга олох",
-    symbol: "ƒ(x)",
-    explanation: "Функц нь оролтын утга бүрд гаралтын нэг утга оноодог дүрэм юм. x нь оролт, ƒ(x) нь тухайн оролтод харгалзах гаралт байна.",
-    example: "ƒ(x) = x + 2 бол x = 3 үед f(3) = 3 + 2 = 5.",
-  },
-  derivative: {
-    title: "Уламжлалын эхлэл",
-    summary: "Өөрчлөлтийн хурдыг ойлгох",
-    symbol: "ƒ′",
-    explanation: "Уламжлал нь функцийн утга хэр хурдан өөрчлөгдөж байгааг илэрхийлнэ. График дээр тухайн цэг дэх налууг харуулдаг.",
-    formula: "f′(x) = limₕ→₀ [f(x + h) − f(x)] / h",
-    formulaNote: "Энэ хязгаар оршин байвал тухайн цэг дэх агшин зуурын өөрчлөлтийн хурд буюу шүргэгчийн налууг өгнө.",
-    detail: "Дундаж өөрчлөлтийн хурдыг хоёр цэгийн хоорондох налуугаар олдог. Харин хоёр цэгийг улам ойртуулахад налуу уламжлалд дөхнө.",
-    example: "ƒ(x) = x² функцийн уламжлал ƒ′(x) = 2x. x = 3 үед налуу нь 6.",
-  },
-  angles: {
-    title: "Өнцөг хэмжих",
-    summary: "Өнцгийг градусаар илэрхийлэх",
-    symbol: "∠",
-    explanation: "Өнцөг нь нэг цэгээс эхэлсэн хоёр цацрагийн хоорондох хэмжээг илэрхийлнэ. Өнцгийг градус (°)-аар хэмждэг.",
-    example: "Тэгш өнцөг 90°. Үүнээс бага өнцгийг хурц, ихийг мохоо өнцөг гэнэ.",
-  },
-  sine: {
-    title: "Синус ба косинус",
-    summary: "Тэгш өнцөгт гурвалжны талуудын харьцаа",
-    symbol: "sin",
-    explanation: "Тэгш өнцөгт гурвалжинд синус нь эсрэг талын уртыг гипотенузад, косинус нь залгаа талын уртыг гипотенузад харьцуулсан хэмжээ юм.",
-    formula: "sin(θ) = эсрэг тал / гипотенуз\ncos(θ) = залгаа тал / гипотенуз",
-    formulaNote: "Танихад SOH–CAH дүрмийг ашиглаж болно.",
-    example: "3–4–5 гурвалжинд 3-ын эсрэг өнцгийн синус нь 3 ÷ 5 = 0.6.",
-  },
-  average: {
-    title: "Арифметик дундаж",
-    summary: "Өгөгдлийн дундаж утгыг олох",
-    symbol: "x̄",
-    explanation: "Арифметик дундажийг олохын тулд бүх утгыг нэмээд, хэдэн утга байгаагаар нь хуваана.",
-    formula: "x̄ = (x₁ + x₂ + ⋯ + xₙ) / n",
-    formulaNote: "Энд n нь өгөгдлийн нийт утгын тоо.",
-    example: "2, 4, 6 тоонуудын дундаж (2 + 4 + 6) ÷ 3 = 4.",
-  },
-  probability: {
-    title: "Магадлал",
-    summary: "Үйл явдал болох боломжийг хэмжих",
-    symbol: "P",
-    explanation: "Бүх үр дүн адил боломжтой үед магадлал нь тухайн үйл явдалд таарах үр дүнгийн тоог нийт үр дүнгийн тоонд хуваасантай тэнцүү.",
-    formula: "P(A) = A-д тохирох үр дүнгийн тоо / нийт үр дүнгийн тоо",
-    formulaNote: "Магадлал 0-ээс 1-ийн хооронд байна. 0 бол боломжгүй, 1 бол гарцаагүй.",
-    example: "Зургаан талт шоог орхиход 3 буух магадлал 1 ÷ 6.",
-  },
-  median: {
-    title: "Медиан",
-    summary: "Эрэмбэлсэн өгөгдлийн гол утгыг олох",
-    symbol: "Me",
-    explanation: "Медиан нь өгөгдлийг багаас их рүү эрэмбэлэхэд яг голд байрлах утга юм. Утгын тоо тэгш бол голын хоёр утгын дунджийг авна.",
-    example: "2, 5, 9 өгөгдлийн медиан нь 5. Харин 2, 5, 9, 10 бол (5 + 9) ÷ 2 = 7.",
-  },
-  spread: {
-    title: "Далайц",
-    summary: "Өгөгдлийн тархалтыг хэмжих",
-    symbol: "R",
-    explanation: "Далайц нь өгөгдлийн хамгийн их ба хамгийн бага утгын зөрүү бөгөөд утгууд хэр өргөн тархсаныг товч харуулна.",
-    example: "3, 5, 8, 11 өгөгдлийн далайц 11 − 3 = 8.",
-  },
-  dataCharts: {
-    title: "Өгөгдлийг графикаар үзүүлэх",
-    summary: "Хүснэгт ба графикаас мэдээлэл унших",
-    symbol: "▥",
-    explanation: "График нь өгөгдлийг харьцуулах, хэв маягийг ажиглахад тусална. Баганан график ангиллыг, шугаман график хугацааны өөрчлөлтийг харуулахад тохиромжтой.",
-    example: "Хэрэв даваа гарагт 4, мягмар гарагт 7 ном уншсан бол баганан графикаар мягмар гарагийн багана өндөр харагдана.",
-  },
-  countingRule: {
-    title: "Тоолох үндсэн зарчим",
-    summary: "Сонголтуудын нийт хувилбарыг олох",
-    symbol: "×",
-    explanation: "Үе шат бүрийн сонголтын тоо мэдэгдэж байвал дараалсан сонголтуудын нийт хувилбарыг тэдгээрийн тоог үржүүлж олно.",
-    example: "3 цамц, 2 өмднөөс нэг нэгийг сонгох 3 × 2 = 6 хувилбар байна.",
-  },
-  permutations: {
-    title: "Сэлгэмэл",
-    summary: "Эрэмбэ чухал үед байрлуулах",
-    symbol: "n!",
-    explanation: "Сэлгэмэл нь сонгосон зүйлсийн дараалал чухал байх тохиолдлын тоо юм. n өөр зүйлийг байрлуулах арга n! байдаг.",
-    example: "3 номыг тавиурт байрлуулах арга 3! = 3 × 2 × 1 = 6.",
-  },
-  combinations: {
-    title: "Хэсэглэл",
-    summary: "Эрэмбэ хамаарахгүйгээр сонгох",
-    symbol: "C",
-    explanation: "Хэсэглэл нь бүлгээс хэдэн зүйл сонгох аргыг тоолдог бөгөөд сонгосон зүйлсийн дараалал чухал биш.",
-    formula: "C(n, r) = n! / [r!(n − r)!]",
-    formulaNote: "n зүйлээс r-ийг дараалал харгалзахгүй сонгох боломжийн тоо.",
-    example: "4 сурагчаас 2-ыг сонгох арга C(4,2) = 4! ÷ (2! × 2!) = 6.",
-  },
-  binomialTheorem: {
-    title: "Биномын томьёо",
-    summary: "Хоёр гишүүнт илэрхийллийг задлах",
-    symbol: "(a+b)ⁿ",
-    explanation: "Биномын томьёо нь хоёр гишүүний нийлбэрийг бүхэл зэрэгт дэвшүүлэхэд гарах гишүүдийг биномиал коэффициентоор илэрхийлнэ.",
-    example: "(a + b)² = a² + 2ab + b².",
-  },
-  divisibility: {
-    title: "Хуваагдах шинж",
-    summary: "Үлдэгдэлгүй хуваагдах эсэхийг таних",
-    symbol: "∣",
-    explanation: "a тоо b-д хуваагдана гэдэг нь a-г b-д хуваахад үлдэгдэлгүй гэсэн үг. Зарим тооны хуваагдах шинжийг цифрүүдээр нь таньж болно.",
-    formula: "a = bq + r,  0 ≤ r < b",
-    formulaNote: "b > 0 үед q нь ноогдвор, r нь үлдэгдэл. r = 0 бол a нь b-д үлдэгдэлгүй хуваагдана.",
-    example: "Сүүлийн цифр нь тэгш бол бүхэл тоо 2-т хуваагдана. 138 нь тэгш тул 2-т хуваагдана.",
-  },
-  primes: {
-    title: "Анхны тоо",
-    summary: "Хоёрхон хуваагчтай тоог таних",
-    symbol: "p",
-    explanation: "Анхны тоо нь 1 болон өөрөөрөө л хуваагддаг, 1-ээс их бүхэл тоо юм. 1 өөрөө анхны тоо биш.",
-    formula: "n > 1 анхны ⇔ хуваагч нь зөвхөн 1 ба n",
-    formulaNote: "Анхны тоо бүр 1-ээс их бөгөөд яг хоёр эерэг хуваагчтай.",
-    example: "7-ын эерэг хуваагч нь 1 ба 7 тул 7 анхны тоо. Харин 8 нь 2-т хуваагддаг.",
-  },
-  gcdLcm: {
-    title: "ХИЕХ ба ХБЕХ",
-    summary: "Ерөнхий хуваагч ба үржвэрийг олох",
-    symbol: "ХИЕХ",
-    explanation: "Хамгийн их ерөнхий хуваагч (ХИЕХ) нь хоёр тоог хоёуланг нь хуваах хамгийн их тоо. Хамгийн бага ерөнхий крат (ХБЕХ) нь хоёуланд нь хуваагдах хамгийн бага эерэг тоо юм.",
-    formula: "ХИЕХ(a,b) × ХБЕХ(a,b) = |a × b|",
-    formulaNote: "Энэ холбоо нь эерэг бүхэл a, b тоонд үйлчилнэ.",
-    example: "12 ба 18-ын ХИЕХ = 6, харин ХБЕХ = 36.",
-  },
-  modularArithmetic: {
-    title: "Үлдэгдлийн арифметик",
-    summary: "Хуваасны дараах үлдэгдлээр тооцоолох",
-    symbol: "mod",
-    explanation: "Модуль арифметик нь тоог хуваахад гарах үлдэгдлийг авч үздэг. Энэ аргыг цагийн тоолол болон давтагдах мөчлөгт хэрэглэнэ.",
-    formula: "a ≡ b (mod n)  ⟺  n нь (a − b)-г хуваана",
-    formulaNote: "Өөрөөр хэлбэл a ба b-г n-д хуваахад ижил үлдэгдэл гарна.",
-    example: "17 mod 5 = 2, учир нь 17-г 5-д хуваахад үлдэгдэл 2.",
-  },
-  vectors: {
-    title: "Вектор",
-    summary: "Чиглэл ба хэмжээгээр илэрхийлэх",
-    symbol: "→",
-    explanation: "Вектор нь хэмжээ болон чиглэлтэй хэмжигдэхүүн юм. Координатаар өгсөн векторын уртыг Пифагорын теоремоор олж болно.",
-    formula: "v = (a, b)  ⟹  |v| = √(a² + b²)",
-    formulaNote: "Хоёр хэмжээст векторын уртыг координатын эхлэлээс тухайн цэг хүртэлх зайгаар олно.",
-    example: "(3, 4) векторын урт √(3² + 4²) = 5.",
-  },
-  matrices: {
-    title: "Матриц",
-    summary: "Тоонуудыг мөр, баганаар зохион байгуулах",
-    symbol: "[ ]",
-    explanation: "Матриц нь тоонуудыг мөр ба баганад байрлуулсан хүснэгтэн бүтэц юм. Ижил хэмжээтэй матрицуудыг харгалзах элементүүдийг нэмэн нэмж болно.",
-    example: "[[1, 2], [3, 4]] + [[5, 6], [7, 8]] = [[6, 8], [10, 12]].",
-  },
-  linearSystems: {
-    title: "Шугаман тэгшитгэлийн систем",
-    summary: "Хэд хэдэн тэгшитгэлийг зэрэг хангах утга олох",
-    symbol: "{x,y}",
-    explanation: "Тэгшитгэлийн системийн шийд нь бүх тэгшитгэлийг зэрэг үнэн болгох хувьсагчдын утга юм. Орлуулах болон нэмэх-хасах аргаар шийдэж болно.",
-    example: "x + y = 5, x − y = 1 тэгшитгэлүүдийг нэмбэл 2x = 6. Иймээс x = 3, y = 2.",
-  },
-  arithmeticSequence: {
-    title: "Арифметик дараалал",
-    summary: "Ижил зөрүүгээр өсөх эсвэл буурах",
-    symbol: "aₙ",
-    explanation: "Арифметик дарааллын дараалсан гишүүдийн зөрүү тогтмол байдаг. Энэ тогтмолыг ялгавар гэдэг.",
-    formula: "aₙ = a₁ + (n − 1)d",
-    formulaNote: "a₁ нь эхний гишүүн, d нь тогтмол ялгавар, n нь гишүүний дугаар.",
-    example: "2, 5, 8, 11 дарааллын ялгавар 3. Дараагийн гишүүн нь 14.",
-  },
-  geometricSequence: {
-    title: "Геометр дараалал",
-    summary: "Ижил харьцаагаар үржигдэх",
-    symbol: "r",
-    explanation: "Геометр дарааллын дараалсан гишүүн бүрийг өмнөх гишүүнийг тогтмол тоогоор үржүүлж гаргана. Тэр тоог илтгэгч буюу харьцаа гэнэ.",
-    formula: "aₙ = a₁ × rⁿ⁻¹",
-    formulaNote: "a₁ нь эхний гишүүн, r нь дараалсан гишүүдийн тогтмол харьцаа.",
-    example: "3, 6, 12, 24 дарааллын харьцаа 2. Дараагийн гишүүн нь 48.",
-  },
-  series: {
-    title: "Дарааллын нийлбэр",
-    summary: "Дарааллын гишүүдийг нэмэх",
-    symbol: "Σ",
-    explanation: "Цуваа гэдэг нь дарааллын гишүүдийн нийлбэр юм. Арифметик дарааллын эхний n гишүүний нийлбэрийг эхний ба сүүлийн гишүүний дунджийг гишүүний тоогоор үржүүлж олно.",
-    formula: "Sₙ = n(a₁ + aₙ) / 2",
-    formulaNote: "Арифметик дарааллын эхний n гишүүний нийлбэр.",
-    example: "2 + 5 + 8 + 11 = 4 × (2 + 11) ÷ 2 = 26.",
-  },
-  sets: {
-    title: "Олонлог",
-    summary: "Элементүүдийг бүлэг болгон авч үзэх",
-    symbol: "{ }",
-    explanation: "Олонлог нь тодорхой нөхцөлийг хангах элементүүдийн цуглуулга юм. A ∪ B нь хоёр олонлогийн нэгдэл, A ∩ B нь огтлолцол.",
-    example: "A = {1, 2, 3}, B = {3, 4} бол A ∩ B = {3}, A ∪ B = {1, 2, 3, 4}.",
-  },
-  logic: {
-    title: "Математик логик",
-    summary: "Өгүүлбэрийн үнэн худлыг дүгнэх",
-    symbol: "∧",
-    explanation: "Логик нь өгүүлбэр үнэн эсвэл худал эсэх, мөн өгүүлбэрүүдийг холбосны дараах үнэн утгыг судална. “Ба” (∧) нь хоёр өгүүлбэр хоёулаа үнэн үед үнэн.",
-    example: "“4 тэгш тоо” ба “4 > 2” хоёр үнэн тул эдгээрийг ∧-ээр холбоход үнэн.",
-  },
-  limits: {
-    title: "Хязгаар",
-    summary: "Ойртож буй утгыг олох",
-    symbol: "lim",
-    explanation: "Функцийн хязгаар нь оролт тодорхой утгад ойртох үед функцийн утга ямар тоонд ойртож байгааг илэрхийлнэ. Функц тэр цэг дээр заавал тодорхойлогдсон байх албагүй.",
-    formula: "limₓ→ₐ f(x) = L",
-    formulaNote: "x нь a-д ойртох үед f(x) нь L-д ойртож байгааг уншина.",
-    detail: "Хязгаар нь яг x = a дээрх утгыг бус, x нь a-д ойр байх үеийн функцийн хандлагыг хэлдэг. Тиймээс цэг дээр нүхтэй байсан ч хязгаар оршин байж болно.",
-    example: "x ≠ 2 үед (x² − 4)/(x − 2) = x + 2. Тэгэхээр x нь 2-т ойртоход илэрхийлэл 4-т ойртоно.",
-  },
-  continuity: {
-    title: "Тасралтгүй функц",
-    summary: "Графикийн тасралтгүй байдлыг ойлгох",
-    symbol: "↗",
-    explanation: "Функц нэг цэг дээр тасралтгүй байхын тулд тухайн цэгт функцийн утга байх, хязгаар оршин байх, хязгаар нь функцийн утгатай тэнцүү байх шаардлагатай.",
-    example: "f(x) = x² нь x = 2 дээр тасралтгүй. Учир нь хязгаар болон функцийн утга хоёулаа 4.",
-  },
-  derivativeRules: {
-    title: "Уламжлалын дүрмүүд",
-    summary: "Нийлбэр ба зэргийн уламжлал олох",
-    symbol: "d/dx",
-    explanation: "Нийлбэрийн уламжлал нь гишүүн бүрийн уламжлалын нийлбэртэй тэнцүү. Зэргийн дүрмээр xⁿ-ийн уламжлал nxⁿ⁻¹ болно.",
-    formula: "d(xⁿ)/dx = n·xⁿ⁻¹",
-    formulaNote: "Зэрэг n-ийг урд үржүүлэгч болгон буулгаад, зэргийг нэгээр бууруулна.",
-    points: ["Тогтмол тооны уламжлал 0.", "Нийлбэрийн уламжлал нь гишүүн бүрийн уламжлалын нийлбэр.", "d(5x³)/dx = 15x²."],
-    example: "f(x) = x³ + 2x бол f′(x) = 3x² + 2.",
-  },
-  integral: {
-    title: "Интегралын эхлэл",
-    summary: "Уламжлалын урвуу үйлдлийг ойлгох",
-    symbol: "∫",
-    explanation: "Тодорхойгүй интеграл нь уламжлал нь өгөгдсөн функц болох анхны функцийг олдог урвуу үйлдэл юм. Интегралд дурын тогтмол C нэмнэ.",
-    formula: "∫ xⁿ dx = xⁿ⁺¹/(n + 1) + C,  n ≠ −1",
-    formulaNote: "Зэргийг нэгээр нэмээд, шинэ зэрэгт хуваана. C нь уламжлал авахад арилдаг тогтмол.",
-    detail: "Интегралыг шалгах хамгийн энгийн арга нь гарсан хариуны уламжлалыг авах. Эхний интегралын доторх функц буцаж гарвал хариу зөв.",
-    example: "∫ 2x dx = x² + C, учир нь x²-ийн уламжлал 2x.",
-  },
-  definiteIntegral: {
-    title: "Тодорхой интеграл",
-    summary: "Хязгаартай завсрын хуримтлагдсан хэмжээг олох",
-    symbol: "∫ₐᵇ",
-    explanation: "Тодорхой интеграл нь [a, b] завсарт функцийн хуримтлагдсан өөрчлөлтийг хэмжинэ. График нь тэнхлэгийн дээр байвал энэ нь муруйн доорх талбайтай тэнцэнэ.",
-    formula: "∫ₐᵇ f(x) dx = F(b) − F(a),  F′(x) = f(x)",
-    formulaNote: "Эхлээд f(x)-ийн анхны функц F(x)-ийг олж, дээд хязгаарт тооцсоноос доод хязгаарт тооцсоныг хасна.",
-    example: "∫₀² x dx = [x²/2]₀² = 2.",
-  },
-  fundamentalTheorem: {
-    title: "Калькулусын үндсэн теорем",
-    summary: "Уламжлал ба интегралыг холбох",
-    symbol: "FTC",
-    explanation: "Калькулусын үндсэн теорем нь уламжлал ба тодорхой интеграл хоёр урвуу холбоотойг харуулна. Анхны функцийг олбол тодорхой интегралыг хязгаарын утгуудаар тооцож болно.",
-    example: "∫₁³ 2x dx = [x²]₁³ = 9 − 1 = 8.",
-  },
-  tangent: {
-    title: "Тангенс",
-    summary: "Өнцөг ба талуудын харьцааг холбох",
-    symbol: "tan",
-    explanation: "Тэгш өнцөгт гурвалжинд өнцгийн тангенс нь эсрэг талын уртыг залгаа талын уртад хуваасантай тэнцүү.",
-    example: "Эсрэг тал 3, залгаа тал 4 бол tan(θ) = 3/4.",
-  },
-  trigIdentities: {
-    title: "Тригонометрийн үндсэн адилтгал",
-    summary: "Синус ба косинусын холбоо",
-    symbol: "sin²",
-    explanation: "Нэг өнцгийн синус ба косинусын квадратын нийлбэр үргэлж 1 байдаг. Энэ адилтгалыг илэрхийлэл хялбарчлахад ашиглана.",
-    example: "sin²(θ) + cos²(θ) = 1. Хэрэв sin(θ) = 3/5 бол cos²(θ) = 16/25.",
-  },
-  standardDeviation: {
-    title: "Стандарт хазайлт",
-    summary: "Утгууд дунджаас хэр зөрүүтэйг хэмжих",
-    symbol: "σ",
-    explanation: "Стандарт хазайлт нь өгөгдлийн утгууд дунджаасаа хэр тархсаныг хэмжинэ. Бага утга нь өгөгдөл дундаждаа ойр, их утга нь тархалт өргөн байгааг илтгэнэ.",
-    example: "2, 4, 6 өгөгдлийн дундаж 4. Хазайлтууд −2, 0, 2 тул популяцийн стандарт хазайлт √(8/3) орчим 1.63.",
-  },
-  inequality: {
-    title: "Тэнцэтгэл биш",
-    summary: "Их, бага утгын нөхцөлийг бодох",
-    symbol: "≤",
-    explanation: "Тэнцэтгэл биш нь хоёр илэрхийлэл тэнцүү биш, харин их эсвэл бага байгааг харуулна. Сөрөг тоонд үржүүлэх эсвэл хуваахад тэмдгийн чиглэлийг эсрэг болгоно.",
-    example: "2x + 1 < 7 бол 2x < 6, тэгэхээр x < 3.",
-  },
-  expressions: {
-    title: "Алгебрын илэрхийлэл",
-    summary: "Хувьсагч ба тоон гишүүдийг нэгтгэх",
-    symbol: "2x",
-    explanation: "Алгебрын илэрхийлэл нь тоо, хувьсагч, үйлдлээс бүрдэнэ. Ижил хувьсагчтай гишүүдийн коэффициентийг нэмж хялбарчилж болно.",
-    example: "3x + 2x − 4 = 5x − 4.",
-  },
-  exponents: {
-    title: "Зэрэг ба язгуур",
-    summary: "Давтан үржүүлэх болон урвууг ойлгох",
-    symbol: "xⁿ",
-    explanation: "Зэрэг нь ижил үржигдэхүүнийг давтан үржүүлэхийг товчилно. Квадрат язгуур нь ямар тоог өөрөөр нь үржүүлэхэд өгөгдсөн тоо гарахыг асуудаг урвуу үйлдэл юм.",
-    example: "3⁴ = 3 × 3 × 3 × 3 = 81, харин √81 = 9.",
-  },
-  factoring: {
-    title: "Үржигдэхүүн болгон задлах",
-    summary: "Илэрхийллийг үржвэр хэлбэрт бичих",
-    symbol: "( )( )",
-    explanation: "Үржигдэхүүн болгон задлах нь нийлбэр эсвэл ялгаврыг үржвэр хэлбэрээр бичих үйлдэл. Энэ нь илэрхийлэл хялбарчлах, тэгшитгэл бодоход хэрэгтэй.",
-    example: "x² − 9 нь квадратуудын ялгавар тул (x − 3)(x + 3) гэж задарна.",
-  },
-  logarithms: {
-    title: "Логарифм",
-    summary: "Зэргийг хэд болохыг олох",
-    symbol: "log",
-    explanation: "Логарифм нь суурийг хэдэн зэрэгт дэвшүүлэхэд өгөгдсөн тоо гарахыг илэрхийлнэ. Энэ нь зэрэг дэвшүүлэхийн урвуу үйлдэл юм.",
-    formula: "logₐ(b) = c  ⇔  aᶜ = b",
-    formulaNote: "Энд a > 0, a ≠ 1, b > 0 байна.",
-    example: "log₂(8) = 3, учир нь 2³ = 8.",
-  },
-  complexNumbers: {
-    title: "Комплекс тоо",
-    summary: "Бодит ба хуурмаг хэсэгтэй тоо",
-    symbol: "i",
-    explanation: "Комплекс тоо нь a + bi хэлбэртэй. Энд a нь бодит хэсэг, b нь хуурмаг хэсгийн коэффициент бөгөөд i² = −1.",
-    formula: "z = a + bi,  i² = −1",
-    formulaNote: "a нь бодит хэсэг, b нь хуурмаг хэсгийн коэффициент.",
-    example: "(2 + 3i) + (1 − i) = 3 + 2i.",
-  },
-  triangles: {
-    title: "Гурвалжин",
-    summary: "Талууд ба өнцгүүдийн холбоо",
-    symbol: "△",
-    explanation: "Гурвалжны дотоод өнцгүүдийн нийлбэр 180°. Тэгш өнцөгт гурвалжинд гипотенузын квадрат нь нөгөө хоёр талын квадратын нийлбэртэй тэнцүү.",
-    formula: "α + β + γ = 180°\na² + b² = c²",
-    formulaNote: "Хоёр дахь нь зөвхөн тэгш өнцөгт гурвалжинд үйлчлэх Пифагорын теорем.",
-    example: "Катетууд 3 ба 4 бол гипотенуз √(3² + 4²) = 5.",
-  },
-  circles: {
-    title: "Тойрог ба дугуй",
-    summary: "Радиус, тойргийн урт, талбай",
-    symbol: "○",
-    explanation: "Радиус нь төвөөс хүрээ хүртэлх зай. Тойргийн урт 2πr, харин дугуйн талбай πr² байна.",
-    formula: "Тойргийн урт: C = 2πr\nДугуйн талбай: A = πr²",
-    formulaNote: "r нь радиус. Тойргийн уртыг нэгжээр, талбайг квадрат нэгжээр илэрхийлнэ.",
-    example: "Радиус 3 см бол тойргийн урт 6π см, талбай нь 9π см².",
-  },
-  volume: {
-    title: "Эзлэхүүн",
-    summary: "Гурван хэмжээст биетийн зайг олох",
-    symbol: "V",
-    explanation: "Эзлэхүүн нь биетийн дотор багтах орон зайн хэмжээг илэрхийлнэ. Тэгш өнцөгт хайрцгийн эзлэхүүнийг урт, өргөн, өндрийг үржүүлж олно.",
-    formula: "V = урт × өргөн × өндөр",
-    formulaNote: "Эзлэхүүнийг куб нэгжээр бичнэ. Жишээ нь см³, м³.",
-    example: "Урт 4 см, өргөн 3 см, өндөр 2 см бол V = 4 × 3 × 2 = 24 см³.",
-  },
-  coordinateGeometry: {
-    title: "Координатын хавтгай",
-    summary: "Цэгийн байрлалыг координатаар тэмдэглэх",
-    symbol: "(x,y)",
-    explanation: "Координатын хавтгайд хэвтээ x тэнхлэг ба босоо y тэнхлэг огтлолцож эх цэг үүсгэнэ. Цэгийг (x, y) хосоор байрлуулна.",
-    example: "(3, 2) цэгийг эх цэгээс баруун тийш 3, дээш 2 нэгж явж тэмдэглэнэ.",
-  },
+const lessons = window.lessonCatalog;
+
+const categories = window.lessonCategories;
+
+const lessonIllustrations = {
+  addition: "counters",
+  subtraction: "subtract",
+  multiplication: "groups",
+  division: "sharing",
+  integers: "numberLine",
+  integerAddition: "numberLine",
+  integerMultiplication: "signGrid",
+  fractions: { kind: "fractionBar", filled: 3, total: 4, label: "3/4" },
+  decimals: { kind: "fractionBar", filled: 7, total: 10, label: "0.7 = 7/10" },
+  percentages: { kind: "fractionBar", filled: 5, total: 10, label: "50% = 1/2" },
+  variable: "balance",
+  equation: "balance",
+  perimeter: "rectangle",
+  area: "rectangle",
+  function: "graphLine",
+  derivative: "tangentLine",
+  angles: "angle",
+  sine: "rightTriangle",
+  average: "bars",
+  probability: "dieProbability",
+  median: "boxPlot",
+  spread: "boxPlot",
+  dataCharts: "bars",
+  countingRule: "tree",
+  permutations: "arrangements",
+  combinations: "selection",
+  binomialTheorem: "pascal",
+  divisibility: "digitRule",
+  primes: "primeTest",
+  gcdLcm: "multiples",
+  modularArithmetic: "clock",
+  vectors: "vector",
+  matrices: "matrix",
+  linearSystems: "graphLines",
+  arithmeticSequence: "sequenceArithmetic",
+  geometricSequence: "sequenceGeometric",
+  series: "sequenceArithmetic",
+  sets: "venn",
+  logic: "truthTable",
+  limits: "limitGraph",
+  continuity: "continuousGraph",
+  derivativeRules: "tangentLine",
+  integral: "graphParabola",
+  definiteIntegral: "parabolaArea",
+  fundamentalTheorem: "areaToSlope",
+  tangent: "rightTriangle",
+  trigIdentities: "unitCircle",
+  standardDeviation: "deviation",
+  inequality: "numberLine",
+  expressions: "algebraTiles",
+  exponents: "powers",
+  factoring: "factorRoots",
+  logarithms: "powers",
+  complexNumbers: "complexPlane",
+  triangles: "rightTriangle",
+  circles: "circle",
+  volume: "cube",
+  coordinateGeometry: "coordinatePoint",
+  orderOfOperations: "steps",
+  ratio: "ratioObjects",
+  proportion: "proportionBar",
+  unitConversion: "conversion",
+  speedDistanceTime: "speedTriangle",
+  rounding: "rounding",
+  linearFunction: "graphLine",
+  quadraticEquation: "factorRoots",
+  polynomials: "algebraTiles",
+  scientificNotation: "powers",
+  directInverseProportion: "rateGraphs",
+  absoluteValue: "numberLine",
+  similarity: "similarShapes",
+  transformations: "transformation",
+  surfaceArea: "cubeNet",
+  scaleDrawing: "scale",
+  radians: "radianAngle",
+  sineRuleCosineRule: "triangle",
+  quartilesIQR: "boxPlot",
+  histogram: "histogram",
+  relativeFrequency: { kind: "fractionBar", filled: 11, total: 20, label: "11/20 = 55%" },
+  primeFactorization: "primeFactors",
+  simpleInterest: "linearGrowth",
+  compoundInterest: "growthGraph",
+  discountsAndTax: { kind: "fractionBar", filled: 1, total: 10, label: "10% хөнгөлөлт" },
+  geometricSeries: "seriesSum",
 };
 
-const categories = {
-  basic: {
-    title: "Энгийн үйлдэл",
-    symbol: "+−",
-    lessons: ["addition", "subtraction", "multiplication", "division", "integers", "integerAddition", "integerMultiplication", "fractions", "decimals", "percentages"],
-  },
-  algebra: {
-    title: "Алгебр",
-    symbol: "x²",
-    lessons: ["variable", "equation", "inequality", "expressions", "exponents", "factoring", "logarithms", "complexNumbers"],
-  },
-  geometry: {
-    title: "Геометр",
-    symbol: "△",
-    lessons: ["perimeter", "area", "triangles", "circles", "volume", "coordinateGeometry"],
-  },
-  calculus: {
-    title: "Калькулус",
-    symbol: "∫",
-    lessons: ["function", "limits", "continuity", "derivative", "derivativeRules", "integral", "definiteIntegral", "fundamentalTheorem"],
-  },
-  trigonometry: {
-    title: "Тригонометр",
-    symbol: "sin",
-    lessons: ["angles", "sine", "tangent", "trigIdentities"],
-  },
-  statistics: {
-    title: "Магадлал ба статистик",
-    symbol: "%",
-    lessons: ["average", "median", "spread", "standardDeviation", "dataCharts", "probability"],
-  },
-  combinatorics: {
-    title: "Комбинаторик",
-    symbol: "n!",
-    lessons: ["countingRule", "permutations", "combinations", "binomialTheorem"],
-  },
-  numberTheory: {
-    title: "Тооны онол",
-    symbol: "ℕ",
-    lessons: ["divisibility", "primes", "gcdLcm", "modularArithmetic"],
-  },
-  linearAlgebra: {
-    title: "Шугаман алгебр",
-    symbol: "[ ]",
-    lessons: ["vectors", "matrices", "linearSystems"],
-  },
-  sequences: {
-    title: "Дараалал ба цуваа",
-    symbol: "Σ",
-    lessons: ["arithmeticSequence", "geometricSequence", "series"],
-  },
-  setsLogic: {
-    title: "Олонлог ба логик",
-    symbol: "{ }",
-    lessons: ["sets", "logic"],
-  },
-};
+const svgNamespace = "http://www.w3.org/2000/svg";
+
+function svgElement(name, attributes = {}, content) {
+  const element = document.createElementNS(svgNamespace, name);
+  Object.entries(attributes).forEach(([attribute, value]) => {
+    element.setAttribute(attribute, value);
+  });
+  if (content !== undefined) element.textContent = content;
+  return element;
+}
+
+function renderLessonIllustration(lessonKey) {
+  const figure = document.getElementById("lesson-illustration");
+  const lesson = lessons[lessonKey];
+  const illustration = lessonIllustrations[lessonKey];
+  const kind = typeof illustration === "string" ? illustration : illustration.kind;
+  const svg = svgElement("svg", {
+    viewBox: "0 0 420 270",
+    role: "img",
+    "aria-labelledby": "lesson-visual-title lesson-visual-description",
+  });
+  svg.append(
+    svgElement("title", { id: "lesson-visual-title" }, `${lesson.title} — жишээний зураг`),
+    svgElement("desc", { id: "lesson-visual-description" }, lesson.example),
+  );
+  const add = (name, attributes, content) => svg.append(svgElement(name, attributes, content));
+  const text = (x, y, value, className = "diagram-label", anchor = "middle") => {
+    add("text", { x, y, class: className, "text-anchor": anchor }, value);
+  };
+  const line = (x1, y1, x2, y2, className = "diagram-line") => {
+    add("line", { x1, y1, x2, y2, class: className });
+  };
+  const rect = (x, y, width, height, className = "diagram-shape", rx = 0) => {
+    add("rect", { x, y, width, height, class: className, rx });
+  };
+  const circle = (cx, cy, radius, className = "diagram-dot") => {
+    add("circle", { cx, cy, r: radius, class: className });
+  };
+  const path = (d, className = "diagram-line") => add("path", { d, class: className });
+  const axes = () => {
+    line(48, 220, 390, 220, "diagram-axis");
+    line(70, 238, 70, 35, "diagram-axis");
+    text(397, 225, "x", "diagram-axis-label");
+    text(67, 29, "y", "diagram-axis-label");
+  };
+  const dotRow = (count, startX, y, gap, mutedFrom = count + 1) => {
+    for (let index = 0; index < count; index += 1) {
+      circle(startX + index * gap, y, 11, index >= mutedFrom ? "diagram-dot-muted" : "diagram-dot");
+    }
+  };
+
+  switch (kind) {
+    case "counters":
+      text(125, 70, "3", "diagram-title");
+      text(295, 70, "2", "diagram-title");
+      [0, 1, 2].forEach((index) => circle(95 + index * 30, 125, 11));
+      text(210, 132, "+", "diagram-title");
+      [0, 1].forEach((index) => circle(270 + index * 30, 125, 11, "diagram-dot-alt"));
+      line(65, 165, 355, 165, "diagram-grid");
+      text(210, 205, "3 + 2 = 5", "diagram-result");
+      break;
+    case "subtract":
+      text(210, 70, "8 − 3", "diagram-title");
+      dotRow(8, 92, 130, 34, 5);
+      [0, 1, 2].forEach((index) => {
+        const x = 92 + (index + 5) * 34;
+        line(x - 8, 118, x + 8, 142, "diagram-cross");
+        line(x + 8, 118, x - 8, 142, "diagram-cross");
+      });
+      text(210, 200, "5 үлдэнэ", "diagram-result");
+      break;
+    case "groups":
+      text(210, 54, "3 бүлэг · бүлэг бүрт 2", "diagram-title");
+      [0, 1, 2].forEach((group) => {
+        const x = 55 + group * 105;
+        rect(x, 78, 82, 92, "diagram-outline", 12);
+        circle(x + 28, 112, 11);
+        circle(x + 55, 112, 11);
+      });
+      text(210, 210, "3 × 2 = 6", "diagram-result");
+      break;
+    case "sharing":
+      text(210, 52, "12 ширхэгийг 3-т тэнцүү хуваах", "diagram-title");
+      [0, 1, 2].forEach((group) => {
+        const x = 46 + group * 112;
+        rect(x, 76, 96, 95, "diagram-outline", 12);
+        [0, 1, 2, 3].forEach((item) => circle(x + 25 + (item % 2) * 44, 104 + Math.floor(item / 2) * 40, 9));
+      });
+      text(210, 211, "12 ÷ 3 = 4", "diagram-result");
+      break;
+    case "numberLine":
+      line(48, 145, 375, 145, "diagram-axis");
+      for (let value = -4; value <= 4; value += 1) {
+        const x = 58 + (value + 4) * 38;
+        line(x, 137, x, 153, "diagram-tick");
+        text(x, 178, String(value));
+      }
+      if (lessonKey === "integers") {
+        [-4, -1, 0, 3].forEach((value) => circle(58 + (value + 4) * 38, 145, 6, "diagram-dot-alt"));
+        text(210, 90, "… −1, 0, 1 … бүхэл тоо", "diagram-result");
+      } else if (lessonKey === "integerAddition") {
+        const start = 58 + (-3 + 4) * 38;
+        const end = 58 + (4 + 4) * 38;
+        circle(start, 145, 7, "diagram-dot-alt");
+        circle(end, 145, 7, "diagram-dot");
+        line(start, 118, end, 118, "diagram-vector");
+        text(start, 105, "−3", "diagram-label");
+        text(end, 105, "4", "diagram-label");
+        text(210, 214, "−3 + 7 = 4", "diagram-result");
+      } else if (lessonKey === "absoluteValue") {
+        line(60, 145, 360, 145, "diagram-axis");
+        [-5, 0, 5].forEach((value, index) => {
+          const x = 70 + index * 140;
+          line(x, 137, x, 153, "diagram-tick");
+          circle(x, 145, 7, "diagram-dot-alt");
+          text(x, 178, String(value));
+        });
+        line(70, 105, 350, 105, "diagram-vector");
+        text(210, 82, "|−5| = 5 нэгж", "diagram-result");
+      } else if (lessonKey === "inequality") {
+        const boundary = 58 + (3 + 4) * 38;
+        line(58, 110, boundary, 110, "diagram-vector");
+        circle(boundary, 110, 8, "diagram-hole");
+        text(boundary, 92, "3", "diagram-result");
+        text(210, 214, "x < 3", "diagram-result");
+      } else {
+        circle(172, 145, 7, "diagram-dot-alt");
+        text(172, 104, "−1", "diagram-result");
+      }
+      break;
+    case "rounding":
+      line(60, 145, 360, 145, "diagram-axis");
+      [60, 160, 260, 360].forEach((x) => line(x, 137, x, 153, "diagram-tick"));
+      text(60, 180, "3.6");
+      text(160, 180, "3.7");
+      text(260, 180, "3.8");
+      text(360, 180, "3.9");
+      circle(210, 145, 8, "diagram-dot-alt");
+      text(210, 105, "3.746 ≈ 3.7", "diagram-result");
+      break;
+    case "signGrid":
+      [["×", "+", "−"], ["+", "+", "−"], ["−", "−", "+" ]].forEach((row, rowIndex) => {
+        row.forEach((value, colIndex) => {
+          rect(100 + colIndex * 72, 54 + rowIndex * 55, 65, 48, rowIndex === 0 || colIndex === 0 ? "diagram-outline" : "diagram-cell", 7);
+          text(132 + colIndex * 72, 86 + rowIndex * 55, value, "diagram-result");
+        });
+      });
+      text(210, 245, "Ижил тэмдэг → эерэг", "diagram-label");
+      break;
+    case "fractionBar": {
+      const total = illustration.total || 10;
+      const filled = illustration.filled || 5;
+      const cellWidth = 300 / total;
+      for (let index = 0; index < total; index += 1) {
+        rect(60 + index * cellWidth, 100, cellWidth - 2, 58, index < filled ? "diagram-fill" : "diagram-cell");
+      }
+      text(210, 76, illustration.label || lesson.symbol, "diagram-title");
+      text(210, 205, `${filled} / ${total} хэсэг будсан`, "diagram-result");
+      break;
+    }
+    case "balance":
+      line(210, 88, 210, 178, "diagram-axis");
+      line(94, 115, 326, 115, "diagram-axis");
+      circle(210, 115, 8, "diagram-dot-alt");
+      line(110, 115, 110, 157, "diagram-line");
+      line(310, 115, 310, 157, "diagram-line");
+      rect(65, 157, 90, 42, "diagram-fill", 8);
+      rect(265, 157, 90, 42, "diagram-fill", 8);
+      text(110, 184, "x + 5");
+      text(310, 184, "9");
+      text(210, 235, "Хоёр тал тэнцүү", "diagram-result");
+      break;
+    case "rectangle":
+      rect(96, 72, 228, 118, "diagram-fill");
+      text(210, 58, "5 см", "diagram-result");
+      text(337, 137, "3 см", "diagram-result");
+      text(210, 222, lessonKey === "area" ? "A = 5 × 3 = 15 см²" : "P = 2 × (5 + 3) = 16 см", "diagram-label");
+      break;
+    case "graphLine":
+      axes();
+      path(lessonKey === "function" ? "M 78 185 L 350 82" : "M 78 205 L 350 62", "diagram-curve");
+      circle(78, lessonKey === "function" ? 185 : 205, 5, "diagram-dot-alt");
+      circle(350, lessonKey === "function" ? 82 : 62, 5, "diagram-dot-alt");
+      text(275, 82, lessonKey === "function" ? "f(x) = x + 2" : "y = 2x + 1", "diagram-result");
+      break;
+    case "tangentLine":
+      axes();
+      path("M 94 72 Q 210 245 340 75", "diagram-curve");
+      line(118, 188, 302, 92, "diagram-tangent");
+      circle(210, 140, 6, "diagram-dot-alt");
+      text(290, 75, "шүргэгч", "diagram-label");
+      break;
+    case "angle":
+      line(100, 200, 320, 200, "diagram-axis");
+      line(100, 200, 255, 75, "diagram-curve");
+      path("M 150 200 A 50 50 0 0 0 139 168", "diagram-tangent");
+      text(158, 177, "θ", "diagram-result");
+      text(207, 235, "Өнцөг", "diagram-label");
+      break;
+    case "radianAngle":
+      circle(205, 165, 70, "diagram-outline");
+      line(205, 165, 275, 165, "diagram-axis");
+      line(205, 165, 240, 104, "diagram-vector");
+      path("M 250 165 A 45 45 0 0 0 228 126", "diagram-tangent");
+      text(224, 152, "1 rad", "diagram-result");
+      text(205, 255, "Нумын урт = радиус", "diagram-label");
+      break;
+    case "rightTriangle":
+      path("M 95 205 L 95 75 L 315 205 Z", "diagram-outline");
+      path("M 95 186 L 113 186 L 113 205", "diagram-grid");
+      text(78, 143, "3", "diagram-result");
+      text(205, 226, "4", "diagram-result");
+      text(215, 125, "5", "diagram-result");
+      text(115, 85, "θ", "diagram-label");
+      break;
+    case "triangle":
+      path("M 85 210 L 195 55 L 335 210 Z", "diagram-outline");
+      text(133, 142, "a", "diagram-result");
+      text(270, 142, "b", "diagram-result");
+      text(210, 232, "c", "diagram-result");
+      text(193, 84, "C", "diagram-label");
+      break;
+    case "circle":
+      circle(210, 140, 88, "diagram-outline");
+      circle(210, 140, 5, "diagram-dot-alt");
+      line(210, 140, 298, 140, "diagram-tangent");
+      text(255, 129, "r", "diagram-result");
+      text(210, 250, "C = 2πr     A = πr²", "diagram-label");
+      break;
+    case "bars":
+    case "histogram":
+      line(65, 207, 365, 207, "diagram-axis");
+      [2, 4, 6, 3, 5].forEach((value, index) => {
+        const height = value * 22;
+        rect(82 + index * 53, 207 - height, 38, height, kind === "histogram" ? "diagram-fill" : "diagram-bar");
+        text(101 + index * 53, 230, String(index + 1));
+      });
+      text(210, 50, kind === "histogram" ? "Интервал дахь давтамж" : "Өгөгдлийг харьцуулах", "diagram-title");
+      break;
+    case "tree":
+    case "arrangements":
+    case "selection":
+      text(210, 42, kind === "tree" ? "Сонголтын мод" : kind === "arrangements" ? "Дараалал чухал" : "Дараалал хамаарахгүй", "diagram-title");
+      circle(210, 75, 12, "diagram-dot-alt");
+      [105, 210, 315].forEach((x, index) => {
+        line(210, 87, x, 130, "diagram-line");
+        circle(x, 142, 11);
+        line(x, 153, x - 32, 192, "diagram-line");
+        line(x, 153, x + 32, 192, "diagram-line");
+        circle(x - 32, 200, 8, "diagram-dot-alt");
+        circle(x + 32, 200, 8, "diagram-dot-alt");
+        text(x, 238, ["A", "B", "C"][index], "diagram-label");
+      });
+      break;
+    case "boxPlot":
+      line(55, 155, 365, 155, "diagram-axis");
+      [80, 135, 205, 285, 340].forEach((x) => line(x, 145, x, 165, "diagram-tick"));
+      line(80, 155, 340, 155, "diagram-line");
+      rect(135, 124, 150, 62, "diagram-fill");
+      line(205, 124, 205, 186, "diagram-tangent");
+      ["min", "Q₁", "Me", "Q₃", "max"].forEach((label, index) => text([80, 135, 205, 285, 340][index], 205, label));
+      text(210, 70, "Өгөгдлийн тархалт", "diagram-title");
+      break;
+    case "venn":
+      circle(170, 135, 68, "diagram-circle");
+      circle(250, 135, 68, "diagram-circle");
+      text(142, 140, "A", "diagram-result");
+      text(210, 140, "A∩B", "diagram-result");
+      text(278, 140, "B", "diagram-result");
+      text(210, 235, "Давхцал = огтлолцол", "diagram-label");
+      break;
+    case "truthTable":
+      [["p", "q", "p ∧ q"], ["Ү", "Ү", "Ү"], ["Ү", "Х", "Х"], ["Х", "Ү", "Х"], ["Х", "Х", "Х"]].forEach((row, rowIndex) => {
+        row.forEach((value, colIndex) => {
+          rect(70 + colIndex * 95, 46 + rowIndex * 38, 90, 34, rowIndex === 0 ? "diagram-fill" : "diagram-cell");
+          text(115 + colIndex * 95, 69 + rowIndex * 38, value);
+        });
+      });
+      break;
+    case "vector":
+    case "complexPlane":
+    case "coordinatePoint":
+      axes();
+      line(70, 220, 310, 80, "diagram-vector");
+      circle(310, 80, 7, "diagram-dot-alt");
+      text(330, 75, kind === "complexPlane" ? "a + bi" : "(3, 4)", "diagram-result");
+      text(190, 160, kind === "complexPlane" ? "Im" : "v", "diagram-label");
+      break;
+    case "graphLines":
+      axes();
+      path("M 82 206 L 350 68", "diagram-curve");
+      path("M 82 70 L 350 205", "diagram-tangent");
+      circle(216, 137, 7, "diagram-dot-alt");
+      text(231, 122, "(3, 2)", "diagram-result");
+      break;
+    case "sequenceArithmetic":
+    case "sequenceGeometric":
+      line(55, 215, 365, 215, "diagram-axis");
+      line(55, 215, 55, 50, "diagram-axis");
+      [48, 78, 108, 138].forEach((height, index) => {
+        const x = 90 + index * 72;
+        circle(x, 215 - height, 9, "diagram-dot-alt");
+        text(x, 238, String(index + 1));
+      });
+      path(kind === "sequenceArithmetic" ? "M 90 167 L 162 137 L 234 107 L 306 77" : "M 90 167 L 162 137 L 234 107 L 306 77", "diagram-curve");
+      text(210, 48, kind === "sequenceArithmetic" ? "Гишүүн бүрт +d" : "Гишүүн бүрт ×r", "diagram-result");
+      break;
+    case "matrix":
+      [["1", "2"], ["3", "4"]].forEach((row, rowIndex) => {
+        row.forEach((value, colIndex) => {
+          rect(125 + colIndex * 88, 68 + rowIndex * 70, 78, 60, "diagram-cell", 5);
+          text(164 + colIndex * 88, 106 + rowIndex * 70, value, "diagram-result");
+        });
+      });
+      text(210, 235, "Мөр × багана", "diagram-label");
+      break;
+    case "steps":
+      ["Хаалт", "Зэрэг", "× ÷", "+ −"].forEach((label, index) => {
+        const x = 35 + index * 95;
+        rect(x, 95, 80, 62, index === 0 ? "diagram-fill" : "diagram-cell", 10);
+        text(x + 40, 132, label, "diagram-result");
+        if (index < 3) path(`M ${x + 82} 126 L ${x + 92} 126`, "diagram-tangent");
+      });
+      text(210, 205, "18 − 2 × (3 + 1) = 10", "diagram-title");
+      break;
+    case "ratioObjects":
+      text(210, 62, "Улаан : цэнхэр = 2 : 3", "diagram-title");
+      [0, 1].forEach((index) => circle(120 + index * 42, 130, 15, "diagram-dot-alt"));
+      [0, 1, 2].forEach((index) => circle(245 + index * 42, 130, 15));
+      text(210, 205, "Хоёр хэмжээг хэсгээр харьцуулна", "diagram-label");
+      break;
+    case "proportionBar":
+      [0, 1, 2].forEach((row) => {
+        text(55, 82 + row * 52, `${row + 1} дэвтэр`, "diagram-label", "start");
+        rect(130, 59 + row * 52, (row + 1) * 65, 32, "diagram-fill");
+        text(345, 82 + row * 52, `${(row + 1) * 2},000₮`, "diagram-label", "start");
+      });
+      break;
+    case "conversion":
+      rect(47, 92, 130, 76, "diagram-cell", 10);
+      rect(243, 92, 130, 76, "diagram-fill", 10);
+      text(112, 140, "1 km", "diagram-result");
+      text(308, 140, "1,000 m", "diagram-result");
+      path("M 180 130 L 238 130", "diagram-vector");
+      text(210, 211, "Ижил зай, өөр нэгж", "diagram-label");
+      break;
+    case "speedTriangle":
+      path("M 210 60 L 95 205 L 325 205 Z", "diagram-outline");
+      line(110, 154, 310, 154, "diagram-grid");
+      text(210, 118, "Зам = хурд × хугацаа", "diagram-result");
+      text(152, 190, "Хурд", "diagram-label");
+      text(265, 190, "Хугацаа", "diagram-label");
+      text(210, 232, "d = v × t", "diagram-title");
+      break;
+    case "rateGraphs":
+      axes();
+      path("M 78 205 L 355 60", "diagram-curve");
+      path("M 78 65 Q 150 85 200 130 T 355 205", "diagram-tangent");
+      text(285, 68, "шууд", "diagram-result");
+      text(295, 190, "урвуу", "diagram-label");
+      break;
+    case "factorRoots":
+      axes();
+      path("M 82 70 Q 210 405 340 70", "diagram-curve");
+      circle(169, 220, 6, "diagram-dot-alt");
+      circle(253, 220, 6, "diagram-dot-alt");
+      text(169, 245, lessonKey === "factoring" ? "−3" : "2", "diagram-label");
+      text(253, 245, "3", "diagram-label");
+      text(210, 45, lessonKey === "factoring" ? "(x − 3)(x + 3)" : "(x − 2)(x − 3)", "diagram-result");
+      break;
+    case "algebraTiles":
+      rect(60, 75, 118, 72, "diagram-fill", 8);
+      rect(182, 75, 118, 72, "diagram-fill", 8);
+      rect(304, 75, 55, 72, "diagram-cell", 8);
+      text(119, 120, "2x²");
+      text(241, 120, "x²");
+      text(331, 120, "+x");
+      text(210, 205, "Ижил зэрэгтэй гишүүдийг нэгтгэнэ", "diagram-result");
+      break;
+    case "powers":
+      if (lessonKey === "exponents") {
+        text(210, 70, "3⁴ = 3 × 3 × 3 × 3 = 81", "diagram-title");
+        [0, 1, 2, 3].forEach((index) => {
+          rect(54 + index * 78, 105, 62, 50, "diagram-fill", 8);
+          text(85 + index * 78, 137, "3", "diagram-result");
+        });
+        text(210, 205, "√81 = 9", "diagram-result");
+        break;
+      }
+      if (lessonKey === "logarithms") {
+        text(210, 76, "2³ = 8", "diagram-title");
+        [2, 2, 2].forEach((value, index) => {
+          rect(92 + index * 82, 105, 62, 50, "diagram-fill", 8);
+          text(123 + index * 82, 137, String(value), "diagram-result");
+        });
+        text(210, 205, "log₂(8) = 3", "diagram-result");
+        break;
+      }
+      ["10⁻²", "10⁰", "10²", "10⁴"].forEach((label, index) => {
+        const x = 62 + index * 96;
+        rect(x, 103, 78, 54, index === 2 ? "diagram-fill" : "diagram-cell", 8);
+        text(x + 39, 137, label, "diagram-result");
+      });
+      text(210, 205, "Зэрэг нь орны шилжилтийг товчилно", "diagram-label");
+      break;
+    case "similarShapes":
+      path("M 65 205 L 115 125 L 165 205 Z", "diagram-outline");
+      path("M 210 205 L 300 65 L 390 205 Z", "diagram-curve");
+      text(112, 230, "жижиг", "diagram-label");
+      text(300, 230, "томруулсан", "diagram-label");
+      break;
+    case "transformation":
+      rect(75, 110, 70, 70, "diagram-cell");
+      rect(270, 110, 70, 70, "diagram-fill");
+      path("M 155 145 L 255 145", "diagram-vector");
+      text(110, 95, "эх дүрс", "diagram-label");
+      text(305, 95, "шилжүүлсэн", "diagram-label");
+      break;
+    case "cube":
+      path("M 140 70 L 240 70 L 290 110 L 290 205 L 190 205 L 140 165 Z", "diagram-outline");
+      line(140, 70, 140, 165, "diagram-line");
+      line(190, 110, 290, 110, "diagram-line");
+      line(190, 110, 190, 205, "diagram-line");
+      line(140, 165, 190, 110, "diagram-line");
+      text(210, 240, "V = урт × өргөн × өндөр", "diagram-result");
+      break;
+    case "cubeNet":
+      [[1, 0], [1, 1], [1, 2], [1, 3], [0, 1], [2, 1]].forEach(([column, row]) => {
+        rect(146 + column * 43, 28 + row * 43, 41, 41, "diagram-fill");
+      });
+      text(210, 240, "Кубын 6 талын талбайг нэмнэ", "diagram-label");
+      break;
+    case "scale":
+      line(70, 170, 350, 170, "diagram-axis");
+      [70, 140, 210, 280, 350].forEach((x) => line(x, 160, x, 180, "diagram-tick"));
+      text(210, 104, "Зураг: 4 см     Бодит: 4 м", "diagram-title");
+      text(210, 220, "Масштаб 1 : 100", "diagram-result");
+      break;
+    case "multiples":
+      text(210, 48, "12 ба 18-ын үржвэрүүд", "diagram-title");
+      text(55, 106, "12-ын:", "diagram-label", "start");
+      text(55, 176, "18-ын:", "diagram-label", "start");
+      [12, 24, 36, 48, 60].forEach((value) => {
+        const x = 105 + value * 2.5;
+        if (value === 36) circle(x, 101, 17, "diagram-hole");
+        text(x, 106, String(value), "diagram-result");
+      });
+      [18, 36, 54, 72, 90].forEach((value) => {
+        const x = 105 + value * 2.5;
+        if (value === 36) circle(x, 171, 17, "diagram-hole");
+        text(x, 176, String(value), "diagram-result");
+      });
+      text(210, 230, "Давхцсан хамгийн бага утга: 36", "diagram-label");
+      break;
+    case "primeFactors":
+      ["60", "2", "30", "2", "15", "3", "5"].forEach((label, index) => {
+        const x = index < 3 ? 90 + index * 105 : 125 + (index - 3) * 85;
+        const y = index < 3 ? 90 : 165;
+        circle(x, y, 23, index % 2 ? "diagram-dot-alt" : "diagram-dot");
+        text(x, y + 5, label, "diagram-label");
+      });
+      text(210, 232, "60 = 2² × 3 × 5", "diagram-result");
+      break;
+    case "primeTest":
+      line(55, 145, 365, 145, "diagram-axis");
+      [1, 2, 3, 4, 5, 6, 7].forEach((value, index) => {
+        const x = 65 + index * 48;
+        line(x, 137, x, 153, "diagram-tick");
+        circle(x, 145, value === 7 ? 8 : 6, [2, 3, 5, 7].includes(value) ? "diagram-dot-alt" : "diagram-dot-muted");
+        text(x, 180, String(value));
+      });
+      text(210, 88, "Анхны тоо: яг хоёр хуваагчтай", "diagram-result");
+      break;
+    case "clock":
+      circle(210, 135, 82, "diagram-outline");
+      [0, 1, 2, 3, 4].forEach((index) => {
+        const angle = (-Math.PI / 2) + index * (Math.PI * 2 / 5);
+        text(210 + Math.cos(angle) * 63, 140 + Math.sin(angle) * 63, String(index), "diagram-result");
+      });
+      line(210, 135, 258, 105, "diagram-tangent");
+      text(210, 247, "Мөчлөгт үлдэгдэл", "diagram-label");
+      break;
+    case "pascal":
+      [["1"], ["1", "1"], ["1", "2", "1"], ["1", "3", "3", "1"]].forEach((row, rowIndex) => {
+        row.forEach((value, index) => text(210 + (index - (row.length - 1) / 2) * 50, 66 + rowIndex * 42, value, "diagram-result"));
+      });
+      text(210, 245, "(a + b)² = a² + 2ab + b²", "diagram-label");
+      break;
+    case "digitRule":
+      rect(80, 78, 260, 100, "diagram-fill", 12);
+      text(210, 120, "1 3 8", "diagram-title");
+      text(210, 153, "Сүүлийн цифр 8 → 2-т хуваагдана", "diagram-label");
+      break;
+    case "unitCircle":
+      circle(210, 135, 82, "diagram-outline");
+      line(110, 135, 310, 135, "diagram-axis");
+      line(210, 35, 210, 235, "diagram-axis");
+      line(210, 135, 268, 77, "diagram-vector");
+      circle(268, 77, 6, "diagram-dot-alt");
+      text(275, 66, "(cos θ, sin θ)", "diagram-result", "start");
+      text(210, 255, "sin²θ + cos²θ = 1", "diagram-label");
+      break;
+    case "limitGraph":
+      axes();
+      path("M 82 190 L 205 105", "diagram-curve");
+      path("M 215 105 L 355 47", "diagram-curve");
+      circle(210, 105, 8, "diagram-hole");
+      text(210, 248, "x → 2 үед f(x) → 4", "diagram-result");
+      break;
+    case "continuousGraph":
+      axes();
+      path("M 80 205 C 140 180 155 120 210 120 S 290 190 355 55", "diagram-curve");
+      circle(210, 120, 6, "diagram-dot-alt");
+      text(210, 250, "Муруй тасралтгүй үргэлжилнэ", "diagram-result");
+      break;
+    case "graphParabola":
+      axes();
+      path("M 78 72 Q 210 250 350 72", "diagram-curve");
+      text(210, 54, "f(x) = x²", "diagram-result");
+      break;
+    case "parabolaArea":
+      add("path", { d: "M 72 220 Q 210 220 348 52 L 348 220 Z", class: "diagram-area" });
+      line(72, 52, 348, 52, "diagram-grid");
+      line(348, 52, 348, 220, "diagram-grid");
+      line(52, 220, 380, 220, "diagram-axis");
+      line(72, 236, 72, 34, "diagram-axis");
+      path("M 72 220 Q 210 220 348 52", "diagram-curve");
+      [72, 210, 348].forEach((x, index) => {
+        line(x, 215, x, 225, "diagram-tick");
+        text(x, 254, String(index));
+      });
+      text(49, 57, "4");
+      text(385, 225, "x", "diagram-axis-label");
+      text(65, 31, "y", "diagram-axis-label");
+      text(260, 112, "y = x²", "diagram-result");
+      break;
+    case "areaToSlope":
+      axes();
+      add("path", { d: "M 90 220 L 90 180 Q 170 115 245 75 L 245 220 Z", class: "diagram-area" });
+      path("M 90 180 Q 170 115 245 75", "diagram-curve");
+      text(155, 235, "∫ f(x) dx = талбай", "diagram-result");
+      text(270, 80, "f′(x)", "diagram-label");
+      break;
+    case "growthGraph":
+      axes();
+      path("M 80 200 C 170 190 220 165 265 120 S 325 55 360 45", "diagram-curve");
+      [0, 1, 2, 3].forEach((index) => circle(90 + index * 85, 200 - index * index * 15, 6, "diagram-dot-alt"));
+      text(212, 52, "Нийлмэл хүү", "diagram-result");
+      break;
+    case "linearGrowth":
+      axes();
+      path("M 80 195 L 350 75", "diagram-curve");
+      [0, 1, 2, 3].forEach((index) => circle(90 + index * 85, 190 - index * 35, 6, "diagram-dot-alt"));
+      text(210, 52, "Энгийн хүү тогтмол нэмэгдэнэ", "diagram-result");
+      break;
+    case "deviation":
+      line(65, 150, 355, 150, "diagram-axis");
+      [2, 4, 6].forEach((value) => {
+        const x = 90 + value * 32;
+        circle(x, 150, 8, value === 4 ? "diagram-dot-alt" : "diagram-dot");
+        text(x, 185, String(value));
+      });
+      line(218, 112, 218, 174, "diagram-tangent");
+      text(210, 75, "Дундаж = 4; утгуудын зөрүүг харна", "diagram-result");
+      break;
+    case "dieProbability":
+      text(210, 52, "Зургаан талт шооны боломжит үр дүн", "diagram-title");
+      [0, 1, 2, 3, 4, 5].forEach((index) => {
+        const x = 70 + index * 56;
+        rect(x, 85, 44, 44, index === 2 ? "diagram-fill" : "diagram-cell", 8);
+        text(x + 22, 115, String(index + 1), "diagram-result");
+      });
+      text(210, 190, "3 буух 1 боломж / нийт 6 = 1/6", "diagram-result");
+      break;
+    case "seriesSum":
+      [2, 4, 8, 16].forEach((value, index) => {
+        const x = 60 + index * 78;
+        rect(x, 105, 62, 52, "diagram-fill", 8);
+        text(x + 31, 139, String(value), "diagram-result");
+        if (index < 3) text(x + 70, 137, "+", "diagram-label");
+      });
+      text(210, 215, "2 + 4 + 8 + 16 = 30", "diagram-title");
+      break;
+    default:
+      throw new Error(`Unknown lesson illustration: ${kind}`);
+  }
+
+  const caption = document.createElement("figcaption");
+  caption.textContent = `Жишээгээр: ${lesson.example}`;
+  figure.replaceChildren(svg, caption);
+  figure.hidden = false;
+}
+
+function renderWorkedExample(lessonKey) {
+  const examples = [
+    window.lessonExamples[lessonKey],
+    window.lessonAdditionalExamples[lessonKey],
+  ];
+  const container = document.getElementById("lesson-worked-examples");
+  container.replaceChildren();
+
+  examples.forEach((example, index) => {
+    const number = index + 2;
+    const section = document.createElement("section");
+    section.className = "lesson-worked-example";
+    section.setAttribute("aria-labelledby", `lesson-worked-example-title-${number}`);
+
+    const heading = document.createElement("div");
+    heading.className = "lesson-worked-example-heading";
+    const title = document.createElement("h3");
+    title.id = `lesson-worked-example-title-${number}`;
+    title.textContent = `Жишээ ${number}: хамт бодъё`;
+    const label = document.createElement("span");
+    label.textContent = "Алхам алхмаар";
+    heading.append(title, label);
+
+    const problem = document.createElement("p");
+    problem.className = "lesson-worked-problem";
+    problem.textContent = example.problem;
+    const steps = document.createElement("ol");
+    example.steps.forEach((step) => {
+      const item = document.createElement("li");
+      item.textContent = step;
+      steps.append(item);
+    });
+
+    const answer = document.createElement("p");
+    answer.className = "lesson-worked-answer";
+    answer.textContent = example.answer;
+    section.append(heading, problem, steps, answer);
+    container.append(section);
+  });
+
+  container.hidden = false;
+}
+
+function renderStudyGuide(lessonKey) {
+  const guide = window.lessonStudyGuides[lessonKey];
+  const section = document.getElementById("lesson-study-guide");
+  section.hidden = !guide;
+  section.querySelector("details").open = false;
+  if (!guide) return;
+
+  document.getElementById("lesson-study-focus").textContent = guide.focus;
+  document.getElementById("lesson-study-strategy").textContent = guide.strategy;
+  document.getElementById("lesson-self-check-question").textContent = guide.check.question;
+  document.getElementById("lesson-self-check-answer").textContent = `Хариу: ${guide.check.answer}`;
+  document.getElementById("lesson-self-check-explanation").textContent = guide.check.explanation;
+
+  [
+    ["lesson-study-objectives", guide.objectives],
+    ["lesson-study-pitfalls", guide.pitfalls],
+  ].forEach(([elementId, entries]) => {
+    const list = document.getElementById(elementId);
+    list.replaceChildren();
+    entries.forEach((entry) => {
+      const item = document.createElement("li");
+      item.textContent = entry;
+      list.append(item);
+    });
+  });
+}
+
+Object.keys(lessons).forEach((lessonKey) => {
+  if (!lessonIllustrations[lessonKey]) {
+    throw new Error(`Missing lesson illustration: ${lessonKey}`);
+  }
+  const example = window.lessonExamples[lessonKey];
+  if (!example?.problem || !example.steps?.length || !example.answer) {
+    throw new Error(`Missing worked example: ${lessonKey}`);
+  }
+  const additionalExample = window.lessonAdditionalExamples[lessonKey];
+  if (!additionalExample?.problem || !additionalExample.steps?.length || !additionalExample.answer) {
+    throw new Error(`Missing additional worked example: ${lessonKey}`);
+  }
+});
+
+Object.entries(window.lessonStudyGuides).forEach(([lessonKey, guide]) => {
+  if (!Object.hasOwn(lessons, lessonKey)) {
+    throw new Error(`Study guide refers to an unknown lesson: ${lessonKey}`);
+  }
+  if (!guide.focus || !guide.strategy || !guide.objectives?.length || !guide.pitfalls?.length
+    || !guide.check?.question || !guide.check.answer || !guide.check.explanation) {
+    throw new Error(`Incomplete study guide: ${lessonKey}`);
+  }
+});
 
 const root = document.documentElement;
 const courseNav = document.getElementById("course-nav");
@@ -599,6 +827,9 @@ function showLesson(lessonKey, categoryKey, activeButton) {
   document.getElementById("lesson-summary").textContent = lesson.summary;
   document.getElementById("lesson-explanation").textContent = lesson.explanation;
   document.getElementById("lesson-example-text").textContent = lesson.example;
+  renderLessonIllustration(lessonKey);
+  renderWorkedExample(lessonKey);
+  renderStudyGuide(lessonKey);
 
   const formulaCard = document.getElementById("lesson-formula-card");
   formulaCard.hidden = !lesson.formula;
