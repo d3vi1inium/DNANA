@@ -782,6 +782,37 @@ const introView = document.getElementById("intro-view");
 const lessonView = document.getElementById("lesson-view");
 const themeButton = document.getElementById("theme-toggle");
 const themeMeta = document.querySelector('meta[name="theme-color"]');
+const examCatalog = [
+  { provider:"mext", year:"2025", level:"undergraduate", levelLabel:"Бакалавр", title:"Бакалаврын математикийн шалгалт", subjects:["Математика A","Математика B"], fileCount:4, pdf:"./assets/exams/2025-ga-math-a.pdf", extraPdf:"./assets/exams/2025-ga-math-b.pdf", answerPdf:"./assets/exams/2025-ga-math-a-ans.pdf", extraAnswerPdf:"./assets/exams/2025-ga-math-b-ans.pdf" },
+  { provider:"mext", year:"2025", level:"college", levelLabel:"Гүрэн коллеж", title:"Гүрэн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2025-ko-math.pdf", answerPdf:"./assets/exams/2025-ko-math-ans.pdf" },
+  { provider:"mext", year:"2025", level:"specialized", levelLabel:"Мэргэжлийн коллеж", title:"Мэргэжлийн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2025-se-math.pdf", answerPdf:"./assets/exams/2025-se-math-ans.pdf" },
+  { provider:"mext", year:"2024", level:"undergraduate", levelLabel:"Бакалавр", title:"Бакалаврын математикийн шалгалт", subjects:["Математика A","Математика B"], fileCount:4, pdf:"./assets/exams/2024-ga-math-a.pdf", extraPdf:"./assets/exams/2024-ga-math-b.pdf", answerPdf:"./assets/exams/2024-ga-math-a-ans.pdf", extraAnswerPdf:"./assets/exams/2024-ga-math-b-ans.pdf" },
+  { provider:"mext", year:"2024", level:"college", levelLabel:"Гүрэн коллеж", title:"Гүрэн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2024-ko-math.pdf", answerPdf:"./assets/exams/2024-ko-math-ans.pdf" },
+  { provider:"mext", year:"2024", level:"specialized", levelLabel:"Мэргэжлийн коллеж", title:"Мэргэжлийн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2024-se-math.pdf", answerPdf:"./assets/exams/2024-se-math-ans.pdf" },
+  { provider:"mext", year:"2023", level:"undergraduate", levelLabel:"Бакалавр", title:"Бакалаврын математикийн шалгалт", subjects:["Математика A","Математика B"], fileCount:4, pdf:"./assets/exams/2023-ga-math-a.pdf", extraPdf:"./assets/exams/2023-ga-math-b.pdf", answerPdf:"./assets/exams/2023-ga-math-a-ans.pdf", extraAnswerPdf:"./assets/exams/2023-ga-math-b-ans.pdf" },
+  { provider:"mext", year:"2023", level:"college", levelLabel:"Гүрэн коллеж", title:"Гүрэн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2023-ko-math.pdf", answerPdf:"./assets/exams/2023-ko-math-ans.pdf" },
+  { provider:"mext", year:"2023", level:"specialized", levelLabel:"Мэргэжлийн коллеж", title:"Мэргэжлийн коллежийн математикийн шалгалт", subjects:["Математика"], fileCount:2, pdf:"./assets/exams/2023-se-math.pdf", answerPdf:"./assets/exams/2023-se-math-ans.pdf" },
+
+  ...["2025","2024","2023","2022","2021","2020","2019"].map(year => ({
+    provider:"korea", year, level:"csat", levelLabel:"CSAT", title:`${year} он — Солонгосын Сорилт` ,
+    subjects:["Математика"], fileCount:2,
+    sourceUrl:"https://www.suneung.re.kr/main.do?s=suneung",
+  })),
+  ...["2025","2024","2023","2022","2021","2020"].map(year => ({
+    provider:"mongolia", year, level:"eysh", levelLabel:"ЕҮШ / БҮТ", title:`${year} он — Монголын ЕҮШ / БҮТ`,
+    subjects:["Математика"], fileCount:1,
+    sourceUrl:"https://eec.mn/materials",
+  })),
+  ...[
+    ["2025","18.01SC Single Variable Calculus","https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"],
+    ["2024","18.02SC Multivariable Calculus","https://ocw.mit.edu/courses/18-02sc-multivariable-calculus-fall-2010/"],
+    ["2023","18.06SC Linear Algebra","https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"],
+    ["2022","18.03SC Differential Equations","https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/"],
+  ].map(([year,title,sourceUrl]) => ({
+    provider:"mit", year, level:"course", levelLabel:"MIT OCW", title,
+    subjects:["Курсийн шалгалт","Хариу"], fileCount:2, sourceUrl,
+  })),
+];
 
 function setTheme(theme) {
   root.dataset.theme = theme;
@@ -810,6 +841,7 @@ themeButton.addEventListener("click", () => {
 function showHome() {
   lessonView.hidden = true;
   introView.hidden = false;
+  document.querySelector(".breadcrumb").innerHTML = "<strong>MEXT</strong> <span aria-hidden=\"true\">·</span> Он жилийн шалгалтууд";
   courseNav.querySelectorAll(".lesson-link").forEach((link) => {
     link.classList.remove("active");
     link.removeAttribute("aria-current");
@@ -820,6 +852,7 @@ function showHome() {
 function showLesson(lessonKey, categoryKey, activeButton) {
   const lesson = lessons[lessonKey];
   const category = categories[categoryKey];
+  document.querySelector(".breadcrumb").innerHTML = "<strong>Математик</strong> <span aria-hidden=\"true\">·</span> Монгол хэлээр";
 
   document.getElementById("lesson-symbol").textContent = lesson.symbol;
   document.getElementById("lesson-category").textContent = category.title;
@@ -919,7 +952,181 @@ function renderCourseNavigation() {
   });
 }
 
+let examNewestFirst = true;
+let activeExamLevel = "all";
+let activeExamProvider = "all";
+
+function renderExamCatalog() {
+  const yearFilter = document.getElementById("exam-year").value;
+  const query = document.getElementById("exam-search").value.trim().toLocaleLowerCase();
+  const grid = document.getElementById("exam-grid");
+  const empty = document.getElementById("exam-empty");
+
+  const filtered = examCatalog
+    .filter((exam) => yearFilter === "all" || exam.year === yearFilter)
+    .filter((exam) => activeExamProvider === "all" || exam.provider === activeExamProvider)
+    .filter((exam) => activeExamLevel === "all" || exam.level === activeExamLevel)
+    .filter((exam) => {
+      if (!query) return true;
+      const searchable = [exam.year, exam.levelLabel, exam.title, ...exam.subjects].join(" ").toLocaleLowerCase();
+      return searchable.includes(query);
+    })
+    .sort((a, b) => examNewestFirst ? Number(b.year) - Number(a.year) : Number(a.year) - Number(b.year));
+
+  grid.replaceChildren();
+  filtered.forEach((exam) => {
+    const card = document.createElement("article");
+    card.className = "exam-card";
+
+    const top = document.createElement("div");
+    top.className = "exam-card-top";
+
+    const year = document.createElement("span");
+    year.className = "exam-card-year";
+    year.textContent = exam.year;
+
+    const badge = document.createElement("span");
+    badge.className = "exam-card-badge";
+    badge.textContent = exam.levelLabel;
+    top.append(year, badge);
+
+    const title = document.createElement("h2");
+    title.textContent = exam.title;
+
+    const meta = document.createElement("p");
+    meta.className = "exam-card-meta";
+    meta.textContent = exam.subjects.join(" · ");
+
+    const footer = document.createElement("div");
+    footer.className = "exam-card-footer";
+
+    const count = document.createElement("span");
+    count.className = "exam-card-count";
+    count.textContent = `${exam.fileCount} хичээл`;
+
+    const actions = document.createElement("div");
+    actions.className = "exam-card-actions";
+
+    if (exam.sourceUrl) {
+      const sourceLink = document.createElement("a");
+      sourceLink.className = "exam-card-open";
+      sourceLink.href = exam.sourceUrl;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener";
+      sourceLink.setAttribute("aria-label", `${exam.year} оны ${exam.title} эх сурвалж харах`);
+      sourceLink.textContent = "Албан ёсны сан";
+      actions.append(sourceLink);
+    } else if (exam.pdf) {
+      const openQuestion = document.createElement("a");
+      openQuestion.className = "exam-card-open";
+      openQuestion.href = exam.pdf;
+      openQuestion.target = "_blank";
+      openQuestion.rel = "noopener";
+      openQuestion.setAttribute("aria-label", `${exam.year} оны ${exam.title} асуулт харах`);
+      openQuestion.textContent = "Асуулт";
+      actions.append(openQuestion);
+    }
+
+    if (exam.provider === "mext" && exam.year === "2025") {
+      if (exam.level === "undergraduate") {
+        [["A", "2025-ga-a"], ["Б", "2025-ga-b"]].forEach(([label, examKey]) => {
+          const mongolianLink = document.createElement("a");
+          mongolianLink.className = "exam-card-open";
+          mongolianLink.href = `./exam-mongolian.html?exam=${examKey}`;
+          mongolianLink.target = "_blank";
+          mongolianLink.rel = "noopener";
+          mongolianLink.textContent = `Мон. ${label}`;
+          actions.append(mongolianLink);
+        });
+      } else {
+        const examKey = exam.level === "college" ? "2025-ko" : "2025-se";
+        const mongolianLink = document.createElement("a");
+        mongolianLink.className = "exam-card-open";
+        mongolianLink.href = `./exam-mongolian.html?exam=${examKey}`;
+        mongolianLink.target = "_blank";
+        mongolianLink.rel = "noopener";
+        mongolianLink.textContent = "Монгол";
+        actions.append(mongolianLink);
+      }
+    }
+
+    if (exam.extraPdf) {
+      const openExtra = document.createElement("a");
+      openExtra.className = "exam-card-open exam-card-open-secondary";
+      openExtra.href = exam.extraPdf;
+      openExtra.target = "_blank";
+      openExtra.rel = "noopener";
+      openExtra.setAttribute("aria-label", `${exam.year} оны нэмэлт асуулт харах`);
+      openExtra.textContent = "Б";
+      actions.append(openExtra);
+    }
+
+    if (exam.answerPdf) {
+      const openAnswer = document.createElement("a");
+      openAnswer.className = "exam-card-open exam-card-open-answer";
+      openAnswer.href = exam.answerPdf;
+      openAnswer.target = "_blank";
+      openAnswer.rel = "noopener";
+      openAnswer.setAttribute("aria-label", `${exam.year} оны ${exam.title} хариу харах`);
+      openAnswer.textContent = "Хариу";
+      actions.append(openAnswer);
+    }
+    if (exam.extraAnswerPdf) {
+      const openExtraAnswer = document.createElement("a");
+      openExtraAnswer.className = "exam-card-open exam-card-open-secondary";
+      openExtraAnswer.href = exam.extraAnswerPdf;
+      openExtraAnswer.target = "_blank";
+      openExtraAnswer.rel = "noopener";
+      openExtraAnswer.setAttribute("aria-label", `${exam.year} оны нэмэлт хариу харах`);
+      openExtraAnswer.textContent = "Х/Б";
+      actions.append(openExtraAnswer);
+    }
+
+    footer.append(count, actions);
+    card.append(top, title, meta, footer);
+    grid.append(card);
+  });
+
+  document.getElementById("exam-result-count").textContent = String(filtered.length);
+  empty.hidden = filtered.length !== 0;
+  grid.hidden = filtered.length === 0;
+}
+
 renderCourseNavigation();
+renderExamCatalog();
+
+document.getElementById("exam-year").addEventListener("change", renderExamCatalog);
+document.getElementById("exam-search").addEventListener("input", renderExamCatalog);
+document.getElementById("exam-sort").addEventListener("click", (event) => {
+  examNewestFirst = !examNewestFirst;
+  event.currentTarget.innerHTML = examNewestFirst
+    ? 'Шинээс нь <span aria-hidden="true">↓</span>'
+    : 'Хуучнаас нь <span aria-hidden="true">↑</span>';
+  renderExamCatalog();
+});
+document.querySelectorAll("#exam-level-tabs .exam-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeExamLevel = tab.dataset.level;
+    document.querySelectorAll("#exam-level-tabs .exam-tab").forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    renderExamCatalog();
+  });
+});
+document.querySelectorAll("#exam-provider-tabs .exam-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeExamProvider = tab.dataset.provider;
+    document.querySelectorAll("#exam-provider-tabs .exam-tab").forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    renderExamCatalog();
+  });
+});
+
 const initialLessonKey = location.hash.slice(1);
 if (Object.hasOwn(lessons, initialLessonKey)) {
   const initialLessonLink = [...courseNav.querySelectorAll(".lesson-link")]
@@ -930,13 +1137,6 @@ if (Object.hasOwn(lessons, initialLessonKey)) {
   }
 }
 document.getElementById("lesson-back").addEventListener("click", showHome);
-document.getElementById("start-learning").addEventListener("click", () => {
-  const firstLessonLink = courseNav.querySelector('[data-lesson="addition"]');
-  if (!firstLessonLink) {
-    throw new Error("Missing first lesson link: addition");
-  }
-  firstLessonLink.click();
-});
 document.getElementById("home-link").addEventListener("click", (event) => {
   event.preventDefault();
   showHome();
