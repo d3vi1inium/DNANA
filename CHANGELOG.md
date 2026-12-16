@@ -9,3 +9,4 @@
 - Improved responsive layout and long-math-expression wrapping on small screens.
 - Corrected answer and transcription inconsistencies in several 2025 questions.
 - Fixed GitHub Pages deployment to include the Mongolian exam page HTML.
+- Kept the main interface available at `Interface.html` so the exam page back link works on GitHub Pages.
