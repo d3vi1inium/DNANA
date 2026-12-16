@@ -8,3 +8,4 @@
 - Added step-by-step explanations across the 2025 Mongolian exam pages; marked questions whose translated source omits details needed for a full derivation.
 - Improved responsive layout and long-math-expression wrapping on small screens.
 - Corrected answer and transcription inconsistencies in several 2025 questions.
+- Fixed GitHub Pages deployment to include the Mongolian exam page HTML.

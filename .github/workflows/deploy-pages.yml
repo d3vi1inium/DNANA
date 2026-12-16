@@ -31,6 +31,7 @@ jobs:
         run: |
           mkdir -p _site
           cp MATH.TO.MEXT/Interface.html _site/index.html
+          cp MATH.TO.MEXT/exam-mongolian.html _site/
           cp MATH.TO.MEXT/*.js _site/
           cp MATH.TO.MEXT/styles.css _site/
           cp -R MATH.TO.MEXT/assets _site/assets
