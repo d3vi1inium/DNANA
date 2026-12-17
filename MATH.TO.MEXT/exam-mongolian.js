@@ -164,7 +164,7 @@ themeButton.addEventListener("click", () => {
 
 document.getElementById("kicker").textContent = `MEXT · ${exam.year} · МОНГОЛ ХУВИЛБАР`;
 document.getElementById("title").textContent = exam.title;
-document.getElementById("intro").textContent = exam.intro;
+window.mathRender.text(document.getElementById("intro"), exam.intro);
 
 const tools = document.getElementById("tools");
 const questionLink = document.createElement("a");
@@ -198,7 +198,7 @@ exam.questions.forEach((item, index) => {
   title.textContent = item.title;
   const questionText = document.createElement("p");
   questionText.className = "question-text";
-  questionText.textContent = item.text;
+  window.mathRender.text(questionText, item.text);
   const answerToggle = document.createElement("button");
   answerToggle.className = "reveal-answer";
   answerToggle.type = "button";
@@ -212,12 +212,17 @@ exam.questions.forEach((item, index) => {
   answer.hidden = true;
   const label = document.createElement("strong");
   label.textContent = "Хариу: ";
+  const answerText = document.createElement("span");
+  window.mathRender.text(answerText, item.answer);
   const explanationTitle = document.createElement("strong");
   explanationTitle.className = "explanation-title";
   explanationTitle.textContent = "Яагаад?";
   const explanation = document.createElement("p");
-  explanation.textContent = explanations[key]?.[index] || "Дэлгэрэнгүй тайлбар энэ хуулбарт байхгүй. Бодлогын бүрэн нөхцөлийг албан ёсны PDF-ээс шалгана уу.";
-  answer.append(label, document.createTextNode(item.answer), explanationTitle, explanation);
+  window.mathRender.text(
+    explanation,
+    explanations[key]?.[index] || "Дэлгэрэнгүй тайлбар энэ хуулбарт байхгүй. Бодлогын бүрэн нөхцөлийг албан ёсны PDF-ээс шалгана уу.",
+  );
+  answer.append(label, answerText, explanationTitle, explanation);
   answerToggle.addEventListener("click", () => {
     const expanded = answerToggle.getAttribute("aria-expanded") !== "true";
     answerToggle.setAttribute("aria-expanded", String(expanded));
@@ -231,6 +236,8 @@ exam.questions.forEach((item, index) => {
   section.append(title, questionText, answerToggle, answer);
   content.append(section);
 });
+
+window.mathRender.typeset(content);
 
 revealAllButton.addEventListener("click", () => {
   const shouldReveal = revealAllButton.textContent !== "Бүх хариултыг нуух";

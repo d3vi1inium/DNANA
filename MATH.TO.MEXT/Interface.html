@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#b175d1">
+  <meta name="theme-color" content="#a45fc9">
   <title>Mathephobos — Математикийг ойлгомжтой суръя</title>
   <style>
     :root {
@@ -293,7 +293,7 @@
 <body>
   <div class="app">
     <aside class="sidebar" aria-label="Хичээлийн цэс">
-      <a class="brand" id="home-link" href="#home" aria-label="Mathephobos нүүр хуудас"><span class="brand-mark">M</span> Mathephobos</a>
+      <a class="brand" id="home-link" href="#home" aria-label="Mathephobos нүүр хуудас"><img class="brand-mark" src="./assets/math-logo.svg" alt="" aria-hidden="true"> Mathephobos</a>
       <p class="nav-label">ХИЧЭЭЛҮҮД</p>
       <nav class="course-nav" id="course-nav" aria-label="Математикийн ангилал ба хичээлүүд"></nav>
     </aside>
@@ -372,12 +372,20 @@
             </div>
           </header>
           <section class="lesson-content-card" aria-labelledby="lesson-explanation-title">
-            <h2 id="lesson-explanation-title">💡 Тайлбар</h2>
-            <p id="lesson-explanation"></p>
-            <figure class="lesson-illustration" id="lesson-illustration" hidden></figure>
+            <section class="lesson-explanation-card" aria-labelledby="lesson-explanation-title">
+              <div class="lesson-explanation-heading">
+                <div>
+                  <p class="lesson-explanation-kicker">ОЙЛГОЛТЫН ТОВЧ</p>
+                  <h2 id="lesson-explanation-title">Гол санаа</h2>
+                </div>
+                <span class="lesson-explanation-symbol" id="lesson-explanation-symbol" aria-hidden="true"></span>
+              </div>
+              <p id="lesson-explanation"></p>
+              <figure class="lesson-illustration" id="lesson-illustration" hidden></figure>
+            </section>
             <section class="lesson-formula" id="lesson-formula-card" aria-labelledby="lesson-formula-title" hidden>
               <h3 id="lesson-formula-title">Гол томьёо</h3>
-              <p class="formula-expression" id="lesson-formula"></p>
+              <div class="formula-expression" id="lesson-formula"></div>
               <p class="formula-note" id="lesson-formula-note"></p>
             </section>
             <section class="lesson-detail" id="lesson-detail-card" aria-labelledby="lesson-detail-title" hidden>
@@ -394,25 +402,66 @@
               <p id="lesson-study-strategy"></p>
               <h4>Түгээмэл алдаа</h4>
               <ul id="lesson-study-pitfalls"></ul>
-              <details class="lesson-self-check">
-                <summary>Өөрийгөө шалгах бодлогын хариуг харах</summary>
-                <p class="self-check-question" id="lesson-self-check-question"></p>
-                <p class="self-check-answer" id="lesson-self-check-answer"></p>
-                <p class="self-check-explanation" id="lesson-self-check-explanation"></p>
-              </details>
             </section>
             <div class="lesson-example">
               <h3>Жишээ 1</h3>
               <p id="lesson-example-text"></p>
             </div>
-            <section class="lesson-worked-examples" id="lesson-worked-examples" aria-label="Алхамтай бодсон жишээнүүд" hidden></section>
-            <p class="lesson-callout">Эхний жишээг үзээд, дараагийн хоёр жишээг алхам бүрээр дагаарай. Дараа нь ижил аргыг өөр бодлогод хэрэглэж үзээрэй.</p>
+            <section class="lesson-worked-examples" id="lesson-worked-examples" aria-label="Алхамтай бодсон жишээ" hidden></section>
+            <section class="lesson-practice" id="lesson-practice" aria-labelledby="lesson-practice-title" hidden>
+              <header class="lesson-practice-heading">
+                <p class="lesson-practice-kicker">Одоо өөрөө туршаарай</p>
+                <h2 id="lesson-practice-title">Дадлага бодлого</h2>
+                <p>Эхлээд бие даан бодоод, дараа нь бодолтоо дэлгэж шалгаарай.</p>
+              </header>
+              <div class="lesson-practice-problems" id="lesson-practice-problems"></div>
+            </section>
+            <section class="lesson-game" aria-labelledby="lesson-game-title">
+              <header class="lesson-game-heading">
+                <div>
+                  <p class="lesson-game-kicker">СЭДЭВТ ТОХИРСОН ТОГЛООМ</p>
+                  <h2 id="lesson-game-title">Сэдвийн сорил</h2>
+                  <p id="lesson-game-description">Хичээлийн ойлголтоо тоглоомоор бататгаарай.</p>
+                </div>
+                <span class="lesson-game-icon" aria-hidden="true">⚡</span>
+              </header>
+              <div class="lesson-game-stats" aria-label="Тоглоомын үзүүлэлт">
+                <div class="lesson-game-stat"><span>Оноо</span><strong id="lesson-game-score">0</strong></div>
+                <div class="lesson-game-stat"><span>Зөв дараалал</span><strong id="lesson-game-streak">0</strong></div>
+                <div class="lesson-game-stat lesson-game-stat-time"><span>Үлдсэн</span><strong><span id="lesson-game-time">60</span> с</strong></div>
+              </div>
+              <p class="lesson-game-question" id="lesson-game-question" hidden></p>
+              <div class="lesson-game-choices" id="lesson-game-choices" role="group" aria-label="Тоглоомын сонголтууд" hidden></div>
+              <p class="lesson-game-progress" id="lesson-game-progress" aria-live="polite" hidden></p>
+              <div class="lesson-game-visual" id="lesson-game-visual" hidden></div>
+              <div class="lesson-game-slider" id="lesson-game-slider-wrap" hidden>
+                <label for="lesson-game-slider" id="lesson-game-slider-label"></label>
+                <div class="lesson-game-slider-row">
+                  <input id="lesson-game-slider" type="range">
+                  <output id="lesson-game-slider-value" for="lesson-game-slider"></output>
+                </div>
+                <button class="lesson-game-slider-submit" id="lesson-game-slider-submit" type="button">Батлах</button>
+              </div>
+              <form class="lesson-game-form" id="lesson-game-form" hidden>
+                <label for="lesson-game-answer">Хариугаа оруул</label>
+                <div class="lesson-game-input-row">
+                  <input id="lesson-game-answer" name="answer" type="number" step="any" inputmode="decimal" autocomplete="off" required>
+                  <button type="submit">Шалгах</button>
+                </div>
+              </form>
+              <p class="lesson-game-status" id="lesson-game-status" role="status" aria-live="polite">Тоглоомоо эхлүүлээд бодож эхлээрэй.</p>
+              <button class="lesson-game-start" id="lesson-game-start" type="button">Тоглоом эхлүүлэх</button>
+            </section>
+            <p class="lesson-callout">Жишээнүүдийг дагаад, дадлагын бодлогыг бие даан бодоорой. Шийдлийг нээж өөрийн бодолттой харьцуулна уу.</p>
           </section>
         </article>
       </div>
     </main>
   </div>
 
+  <script src="./mathjax-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" defer></script>
+  <script src="./math-render.js" defer></script>
   <script src="./lesson-catalog.js" defer></script>
   <script src="./lesson-guides-foundations.js" defer></script>
   <script src="./lesson-guides-algebra.js" defer></script>

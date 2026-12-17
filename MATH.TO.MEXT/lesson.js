@@ -677,16 +677,13 @@ function renderLessonIllustration(lessonKey) {
   }
 
   const caption = document.createElement("figcaption");
-  caption.textContent = `Жишээгээр: ${lesson.example}`;
+  window.mathRender.text(caption, `Жишээгээр: ${lesson.example}`);
   figure.replaceChildren(svg, caption);
   figure.hidden = false;
 }
 
 function renderWorkedExample(lessonKey) {
-  const examples = [
-    window.lessonExamples[lessonKey],
-    window.lessonAdditionalExamples[lessonKey],
-  ];
+  const examples = [window.lessonExamples[lessonKey]];
   const container = document.getElementById("lesson-worked-examples");
   container.replaceChildren();
 
@@ -707,17 +704,17 @@ function renderWorkedExample(lessonKey) {
 
     const problem = document.createElement("p");
     problem.className = "lesson-worked-problem";
-    problem.textContent = example.problem;
+    window.mathRender.text(problem, example.problem);
     const steps = document.createElement("ol");
     example.steps.forEach((step) => {
       const item = document.createElement("li");
-      item.textContent = step;
+      window.mathRender.text(item, step);
       steps.append(item);
     });
 
     const answer = document.createElement("p");
     answer.className = "lesson-worked-answer";
-    answer.textContent = example.answer;
+    window.mathRender.text(answer, example.answer);
     section.append(heading, problem, steps, answer);
     container.append(section);
   });
@@ -725,18 +722,838 @@ function renderWorkedExample(lessonKey) {
   container.hidden = false;
 }
 
+function renderPracticeProblems(lessonKey) {
+  const examples = [window.lessonAdditionalExamples[lessonKey]];
+  const check = window.lessonStudyGuides[lessonKey]?.check;
+  if (check) {
+    examples.unshift({
+      problem: check.question,
+      steps: [check.explanation],
+      answer: check.answer,
+    });
+  }
+
+  const container = document.getElementById("lesson-practice-problems");
+  container.replaceChildren();
+
+  examples.forEach((example, index) => {
+    const card = document.createElement("article");
+    card.className = "lesson-practice-problem";
+
+    const title = document.createElement("h3");
+    title.textContent = `Бодлого ${index + 1}`;
+
+    const problem = document.createElement("p");
+    problem.className = "lesson-practice-question";
+    window.mathRender.text(problem, example.problem);
+
+    const solution = document.createElement("details");
+    solution.className = "lesson-practice-solution";
+    const summary = document.createElement("summary");
+    summary.textContent = "Бодолт, хариуг харах";
+
+    const steps = document.createElement("ol");
+    example.steps.forEach((step) => {
+      const item = document.createElement("li");
+      window.mathRender.text(item, step);
+      steps.append(item);
+    });
+
+    const answer = document.createElement("p");
+    answer.className = "lesson-practice-answer";
+    window.mathRender.text(answer, example.answer);
+
+    solution.append(summary, steps, answer);
+    card.append(title, problem, solution);
+    container.append(card);
+  });
+
+  document.getElementById("lesson-practice").hidden = examples.length === 0;
+}
+
+const lessonGameState = {
+  interval: null,
+  lessonKey: null,
+  round: null,
+  remaining: 60,
+  score: 0,
+  selected: [],
+  streak: 0,
+  active: false,
+};
+
+function lessonGameRandomInt(minimum, maximum) {
+  return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+}
+
+function lessonGameShuffle(items) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = lessonGameRandomInt(0, index);
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function lessonGameInput(prompt, answer) {
+  return { mode: "input", prompt, answer };
+}
+
+function lessonGameChoice(prompt, answer, distractors) {
+  const choices = [...new Set([String(answer), ...distractors.map(String)])];
+  return { mode: "choice", prompt, answer: String(answer), choices: lessonGameShuffle(choices) };
+}
+
+function lessonGameSlider(prompt, answer, slider, visual = null) {
+  return { mode: "slider", prompt, answer, slider, visual };
+}
+
+function lessonGameSort(prompt, orderedValues) {
+  const orderedCards = orderedValues.map((label, index) => ({ id: String(index), label: String(label) }));
+  return {
+    mode: "sort",
+    prompt,
+    answer: orderedCards.map((card) => card.id),
+    cards: lessonGameShuffle(orderedCards),
+  };
+}
+
+function createTopicGameRound(lessonKey) {
+  const n = lessonGameRandomInt;
+  switch (lessonKey) {
+    case "addition": {
+      const a = n(12, 49);
+      const b = n(11, 48);
+      return lessonGameInput(`${a} + ${b} = ?`, a + b);
+    }
+    case "subtraction": {
+      const a = n(20, 80);
+      const b = n(5, a);
+      return lessonGameInput(`${a} − ${b} = ?`, a - b);
+    }
+    case "multiplication": {
+      const a = n(3, 12);
+      const b = n(3, 12);
+      return lessonGameInput(`${a} × ${b} = ?`, a * b);
+    }
+    case "division": {
+      const divisor = n(2, 12);
+      const quotient = n(2, 12);
+      return lessonGameInput(`${divisor * quotient} ÷ ${divisor} = ?`, quotient);
+    }
+    case "integers": {
+      const negative = -n(1, 15);
+      const positive = n(1, 15);
+      return lessonGameChoice(`Аль тоо их вэ: ${negative} эсвэл ${positive}?`, positive, [negative, 0]);
+    }
+    case "integerAddition": {
+      const a = n(-15, 15);
+      const b = n(-15, 15);
+      return lessonGameInput(`${a} + (${b}) = ?`, a + b);
+    }
+    case "integerMultiplication": {
+      const a = n(2, 12);
+      return lessonGameChoice(`(${a}) × (−${n(2, 9)}) ямар тэмдэгтэй вэ?`, "Сөрөг", ["Эерэг", "Тэг"]);
+    }
+    case "fractions": {
+      const denominator = n(3, 8);
+      const numerator = n(1, denominator - 1);
+      return lessonGameSlider(
+        "Тэнцүү хуваасан дүрсэнд будсан хэсгийн тоог ол.",
+        numerator,
+        { min: 0, max: denominator, step: 1, unit: " хэсэг", label: "Хэдэн хэсэг будсан байна?" },
+        { type: "fraction", filled: numerator, total: denominator },
+      );
+    }
+    case "decimals": {
+      const a = n(11, 49) / 10;
+      const b = n(11, 49) / 10;
+      return lessonGameInput(`${a.toFixed(1)} + ${b.toFixed(1)} = ?`, Number((a + b).toFixed(1)));
+    }
+    case "percentages": {
+      const percent = [10, 20, 25, 50][n(0, 3)];
+      return lessonGameSlider(
+        "Зурагт будсан хэсэг нийт талбайн хэдэн хувь вэ?",
+        percent,
+        { min: 0, max: 100, step: 5, unit: "%", label: "Хувийг тааруулаад шалга." },
+        { type: "percent", percent },
+      );
+    }
+    case "orderOfOperations": {
+      return lessonGameSort("Үйлдлүүдийг хамгийн түрүүн хийхээс эхлэн эрэмбэл.", [
+        "Хаалт",
+        "Зэрэг",
+        "Үржүүлэх ба хуваах",
+        "Нэмэх ба хасах",
+      ]);
+    }
+    case "ratio": {
+      const a = n(2, 5);
+      const b = n(2, 6);
+      const scale = n(2, 5);
+      return lessonGameInput(`${a}:${b} харьцааг ${a * scale}:? болгон томруулбал ? хэд вэ?`, b * scale);
+    }
+    case "proportion": {
+      const a = n(2, 6);
+      const b = n(2, 7);
+      const scale = n(2, 5);
+      return lessonGameInput(`${a}/${b} = ?/${b * scale}. Дутуу тоог ол.`, a * scale);
+    }
+    case "unitConversion": {
+      const meters = n(1, 9);
+      return lessonGameChoice(`${meters} м хэдэн сантиметртэй тэнцүү вэ?`, `${meters * 100} см`, [
+        `${meters * 10} см`,
+        `${meters * 1000} см`,
+        `${meters + 100} см`,
+      ]);
+    }
+    case "speedDistanceTime": {
+      const speed = n(30, 90);
+      const hours = n(2, 5);
+      return lessonGameInput(`${speed} км/ц хурдтай ${hours} цаг явбал хэдэн км туулах вэ?`, speed * hours);
+    }
+    case "rounding": {
+      const value = n(15, 94);
+      const rounded = Math.round(value / 10) * 10;
+      return lessonGameChoice(`${value}-ыг аравтаар тоймло.`, rounded, [rounded - 10, rounded + 10]);
+    }
+    case "variable": {
+      const x = n(2, 15);
+      const addend = n(2, 12);
+      return lessonGameInput(`x + ${addend} = ${x + addend}. x-ийг ол.`, x);
+    }
+    case "equation": {
+      const x = n(2, 10);
+      const a = n(2, 6);
+      const b = n(1, 15);
+      return lessonGameInput(`${a}x + ${b} = ${a * x + b}. x хэд вэ?`, x);
+    }
+    case "inequality": {
+      const boundary = n(2, 12);
+      const offset = n(1, 8);
+      return lessonGameChoice(`x + ${offset} > ${boundary + offset} тэнцэтгэл бишийн шийд аль вэ?`, `x > ${boundary}`, [
+        `x < ${boundary}`,
+        `x ≥ ${boundary}`,
+      ]);
+    }
+    case "expressions": {
+      const x = n(2, 8);
+      const a = n(2, 5);
+      const b = n(1, 9);
+      return lessonGameInput(`x = ${x} үед ${a}x + ${b} илэрхийллийн утгыг ол.`, a * x + b);
+    }
+    case "exponents": {
+      const base = n(2, 5);
+      const exponent = n(2, 4);
+      return lessonGameInput(`${base}^${exponent} = ?`, base ** exponent);
+    }
+    case "factoring": {
+      const a = n(1, 5);
+      const b = n(2, 6);
+      const correct = `(x + ${a})(x + ${b})`;
+      return lessonGameChoice(`x² + ${a + b}x + ${a * b}-ийг үржигдэхүүн болгон задал.`, correct, [
+        `(x − ${a})(x − ${b})`,
+        `(x + ${a + b})(x + ${a * b})`,
+        `(x + ${a})(x − ${b})`,
+      ]);
+    }
+    case "logarithms": {
+      const exponent = n(2, 5);
+      return lessonGameInput(`log₂(${2 ** exponent}) = ?`, exponent);
+    }
+    case "complexNumbers": {
+      const a = n(1, 8);
+      const b = n(1, 8);
+      const c = n(1, 8);
+      const d = n(1, 8);
+      const real = a + c;
+      const imaginary = b + d;
+      const answer = `${real} + ${imaginary}i`;
+      return lessonGameChoice(`(${a} + ${b}i) + (${c} + ${d}i) = ?`, answer, [
+        `${real + 1} + ${imaginary}i`,
+        `${real - 1} + ${imaginary}i`,
+        `${real} + ${imaginary + 1}i`,
+      ]);
+    }
+    case "linearFunction": {
+      const slope = n(2, 6);
+      const intercept = n(1, 9);
+      const x = n(2, 8);
+      return lessonGameInput(`y = ${slope}x + ${intercept} үед x = ${x} бол y хэд вэ?`, slope * x + intercept);
+    }
+    case "quadraticEquation": {
+      const rootA = n(1, 5);
+      const rootB = n(6, 10);
+      const sum = rootA + rootB;
+      const product = rootA * rootB;
+      const answer = `x = ${rootA} эсвэл x = ${rootB}`;
+      return lessonGameChoice(`x² − ${sum}x + ${product} = 0 тэгшитгэлийн язгууруудыг ол.`, answer, [
+        `x = −${rootA} эсвэл x = −${rootB}`,
+        `x = ${rootA + 1} эсвэл x = ${rootB + 1}`,
+        `x = ${product} эсвэл x = ${sum}`,
+      ]);
+    }
+    case "polynomials": {
+      const x = n(2, 5);
+      return lessonGameInput(`P(x) = x² + 2x + 1 үед P(${x}) хэд вэ?`, (x + 1) ** 2);
+    }
+    case "scientificNotation": {
+      const coefficient = n(2, 9);
+      const exponent = n(2, 6);
+      const answer = `${coefficient} × 10^${exponent}`;
+      return lessonGameChoice(`${coefficient * 10 ** exponent}-ийг стандарт хэлбэрт бич.`, answer, [
+        `${coefficient} × 10^${exponent - 1}`,
+        `${coefficient + 1} × 10^${exponent}`,
+        `${coefficient} × 10^${exponent + 1}`,
+      ]);
+    }
+    case "directInverseProportion": {
+      const constant = n(4, 12) * 6;
+      const x = [2, 3, 6][n(0, 2)];
+      return lessonGameInput(`Урвуу хамааралд xy = ${constant}. x = ${x} бол y хэд вэ?`, constant / x);
+    }
+    case "absoluteValue": {
+      const value = n(2, 20);
+      return lessonGameChoice(`|−${value}| утгыг ол.`, value, [-value, value + 1]);
+    }
+    case "perimeter": {
+      const length = n(4, 15);
+      const width = n(3, 12);
+      return lessonGameInput(`${length} см × ${width} см тэгш өнцөгтийн периметр хэд вэ?`, 2 * (length + width));
+    }
+    case "area": {
+      const length = n(4, 15);
+      const width = n(3, 12);
+      return lessonGameInput(`${length} см × ${width} см тэгш өнцөгтийн талбай хэд вэ?`, length * width);
+    }
+    case "triangles": {
+      const a = n(25, 85);
+      const b = n(25, 85);
+      return lessonGameInput(`Гурвалжны хоёр өнцөг ${a}° ба ${b}°. Гурав дахь өнцгийг ол.`, 180 - a - b);
+    }
+    case "circles": {
+      const radius = n(2, 9);
+      const answer = `${2 * radius}π`;
+      return lessonGameChoice(`Радиус ${radius} см тойргийн урт C хэд вэ?`, `${answer} см`, [
+        `${radius}π см`,
+        `${3 * radius}π см`,
+        `${2 * radius + 1}π см`,
+      ]);
+    }
+    case "volume": {
+      const a = n(2, 8);
+      const b = n(2, 8);
+      const c = n(2, 8);
+      return lessonGameInput(`${a} × ${b} × ${c} хэмжээтэй хайрцгийн эзлэхүүнийг ол.`, a * b * c);
+    }
+    case "coordinateGeometry": {
+      const x = n(-4, 4);
+      const y = n(-4, 4);
+      const dx = n(1, 4);
+      const dy = n(1, 4);
+      const midpoint = `(${x + dx}, ${y + dy})`;
+      return lessonGameChoice(`A(${x}, ${y}), B(${x + 2 * dx}, ${y + 2 * dy}) цэгийн дундаж цэгийг ол.`, midpoint, [
+        `(${x + 2 * dx}, ${y + 2 * dy})`,
+        `(${x + 2 * dx}, ${y})`,
+        `(${x}, ${y})`,
+      ]);
+    }
+    case "similarity": {
+      const side = n(3, 8);
+      const scale = n(2, 4);
+      return lessonGameInput(`${side} см талыг ${scale} дахин томруулбал шинэ талын урт хэд вэ?`, side * scale);
+    }
+    case "transformations": {
+      const x = n(-5, 5);
+      const y = n(-5, 5);
+      const dx = n(-4, 4);
+      const dy = dx === 0 ? (n(1, 4) * (Math.random() < 0.5 ? -1 : 1)) : n(-4, 4);
+      const answer = `(${x + dx}, ${y + dy})`;
+      return lessonGameChoice(`(${x}, ${y}) цэгийг (${dx}, ${dy}) вектороор шилжүүл.`, answer, [
+        `(${x - dx}, ${y - dy})`,
+        `(${x + dx + 1}, ${y + dy})`,
+        `(${x}, ${y})`,
+      ]);
+    }
+    case "surfaceArea": {
+      const a = n(2, 7);
+      const b = n(2, 7);
+      const c = n(2, 7);
+      return lessonGameInput(`${a} × ${b} × ${c} хэмжээтэй хайрцгийн гадаргуугийн талбайг ол.`, 2 * (a * b + a * c + b * c));
+    }
+    case "scaleDrawing": {
+      const drawingLength = n(2, 10) / 2;
+      return lessonGameInput(`1:200 масштабтай зурагт ${drawingLength} см зай бодит байдалд хэдэн метр вэ?`, drawingLength * 2);
+    }
+    case "function": {
+      const x = n(2, 8);
+      const constant = n(1, 9);
+      return lessonGameInput(`f(x) = x² + ${constant} үед f(${x}) хэд вэ?`, x ** 2 + constant);
+    }
+    case "limits": {
+      const x = n(2, 8);
+      return lessonGameInput(`x → ${x} үед 3x + 2 илэрхийллийн хязгаарыг ол.`, 3 * x + 2);
+    }
+    case "continuity":
+      return lessonGameChoice("f функц x = a цэг дээр тасралтгүй байхын зөв нөхцөл аль вэ?", "limₓ→ₐ f(x) = f(a)", [
+        "f(a) = 0",
+        "limₓ→ₐ f(x) = 0",
+        "f(x) бүх x-д эерэг",
+      ]);
+    case "derivative": {
+      const power = n(2, 4);
+      const x = n(2, 5);
+      return lessonGameInput(`f(x) = x^${power} бол f'(${x}) хэд вэ?`, power * x ** (power - 1));
+    }
+    case "derivativeRules": {
+      const constant = n(2, 8);
+      return lessonGameChoice(`d/dx (x² + ${constant}x) = ?`, `2x + ${constant}`, [
+        `x² + ${constant}`,
+        `2x`,
+        `x + ${constant}`,
+      ]);
+    }
+    case "integral":
+      return lessonGameChoice("∫ 2x dx-ийн зөв хариуг сонго.", "x² + C", ["2x² + C", "x + C", "2 + C"]);
+    case "definiteIntegral": {
+      const upper = n(2, 6);
+      return lessonGameInput(`∫₀^${upper} 2x dx = ?`, upper ** 2);
+    }
+    case "fundamentalTheorem": {
+      const upper = n(2, 6);
+      return lessonGameInput(`f'(x) = 2x бол f(${upper}) − f(0)-ыг ол.`, upper ** 2);
+    }
+    case "angles": {
+      const angle = [30, 45, 60, 75, 120, 135][n(0, 5)];
+      return lessonGameSlider(
+        `${angle}°-ын нэмэлт өнцгийг өнцгийн хуваарь дээр тааруул.`,
+        180 - angle,
+        { min: 0, max: 180, step: 1, unit: "°", label: "Өнцгөө тааруулаад шалга." },
+      );
+    }
+    case "sine":
+      return lessonGameChoice("3–4–5 тэгш өнцөгт гурвалжинд 3-ын эсрэг өнцгийн синус хэд вэ?", "3/5", ["4/5", "3/4", "5/3"]);
+    case "tangent":
+      return lessonGameChoice("Катетууд нь 3 ба 4 бол 3-ын эсрэг өнцгийн тангенс хэд вэ?", "3/4", ["4/3", "3/5", "4/5"]);
+    case "trigIdentities":
+      return lessonGameChoice("Үндсэн тригонометрийн адилтгалыг сонго.", "sin²x + cos²x = 1", [
+        "sin x + cos x = 1",
+        "tan x = sin x × cos x",
+        "sin²x − cos²x = 1",
+      ]);
+    case "radians": {
+      const conversions = [
+        [30, "π/6"],
+        [45, "π/4"],
+        [60, "π/3"],
+        [90, "π/2"],
+        [180, "π"],
+      ];
+      const [degrees, answer] = conversions[n(0, conversions.length - 1)];
+      const distractors = lessonGameShuffle(["π/6", "π/4", "π/3", "π/2", "π"].filter((choice) => choice !== answer)).slice(0, 3);
+      return lessonGameChoice(`${degrees}°-ыг радианаар илэрхийл.`, answer, distractors);
+    }
+    case "sineRuleCosineRule": {
+      const side = n(2, 8);
+      return lessonGameInput(`A = 30°, B = 90°, a = ${side}. Синусын теоремоор b-г ол.`, side * 2);
+    }
+    case "average": {
+      const a = n(2, 12);
+      const difference = n(2, 6);
+      const values = [a, a + difference, a + 2 * difference];
+      return lessonGameInput(`${values.join(", ")} тоонуудын арифметик дунджийг ол.`, a + difference);
+    }
+    case "median": {
+      const values = new Set();
+      while (values.size < 5) values.add(n(1, 30));
+      const ordered = [...values].sort((a, b) => a - b);
+      const scrambled = lessonGameShuffle(ordered);
+      return lessonGameSort(`${scrambled.join(", ")}-ыг багаас их рүү эрэмбэл.`, ordered);
+    }
+    case "spread": {
+      const minimum = n(2, 12);
+      const maximum = minimum + n(5, 18);
+      return lessonGameInput(`${minimum} ба ${maximum} утгатай өгөгдлийн далайцыг ол.`, maximum - minimum);
+    }
+    case "standardDeviation":
+      return lessonGameChoice("2, 2, 4, 4 өгөгдлийн олонлогийн стандарт хазайлт хэд вэ?", "1", ["0", "2", "4"]);
+    case "dataCharts":
+      return lessonGameChoice("Хүснэгтэд алим 5, лийр 3, жүрж 7 гэж тэмдэглэв. Хамгийн олон нь аль вэ?", "Жүрж", ["Алим", "Лийр"]);
+    case "probability":
+      return lessonGameChoice("Шударга шоог орхиход 4-өөс их тоо буух магадлал хэд вэ?", "1/3", ["1/2", "1/6", "2/3"]);
+    case "quartilesIQR":
+      return lessonGameSort("Өгөгдлийг багаас их рүү эрэмбэлж квартиль олоход бэлд.", [2, 4, 6, 8, 10, 12, 14, 16]);
+    case "histogram":
+      return lessonGameChoice("Өгөгдөл: 12, 14, 16, 19, 21. 10–19 завсарт хэдэн утга байна вэ?", "4", ["2", "3", "5"]);
+    case "relativeFrequency":
+      return lessonGameInput("20 сурагчийн 6 нь дугуйланд явдаг. Харьцангуй давтамжийг хувиар ол.", 30);
+    case "countingRule":
+      return lessonGameInput("3 цамц, 4 өмднөөс нэг нэгийг сонговол хэдэн хувцаслалт боломжтой вэ?", 12);
+    case "permutations":
+      return lessonGameInput("4 өөр номыг нэг эгнээнд хэдэн янзаар өрөх вэ?", 24);
+    case "combinations":
+      return lessonGameInput("5 сурагчаас 2-ыг сонгох хэдэн боломж байна вэ?", 10);
+    case "binomialTheorem":
+      return lessonGameChoice("(x + 1)⁴ задлал дахь x²-ын коэффициентийг ол.", "6", ["4", "8", "12"]);
+    case "divisibility":
+      return lessonGameChoice("3-т хуваагдах тоог сонго.", "123", ["124", "125", "127"]);
+    case "primes":
+      return lessonGameChoice("Анхны тоог сонго.", "29", ["21", "27", "33"]);
+    case "gcdLcm": {
+      const a = n(2, 6) * 12;
+      const b = n(2, 6) * 18;
+      let left = a;
+      let right = b;
+      while (right !== 0) [left, right] = [right, left % right];
+      return lessonGameInput(`ХИЕХ(${a}, ${b})-ийг ол.`, left);
+    }
+    case "modularArithmetic": {
+      const modulus = n(4, 9);
+      const value = n(20, 60);
+      return lessonGameInput(`${value}-ыг ${modulus}-д хуваахад гарах үлдэгдлийг ол.`, value % modulus);
+    }
+    case "primeFactorization":
+      return lessonGameSort("84-ийн анхны үржигдэхүүнүүдийг багаас их рүү байрлуул.", [2, 2, 3, 7]);
+    case "vectors":
+      return lessonGameChoice("(2, 3) + (4, −1) векторын нийлбэрийг ол.", "(6, 2)", ["(6, 4)", "(2, 2)", "(−2, 4)"]);
+    case "matrices": {
+      const a = n(1, 6);
+      const b = n(1, 6);
+      const c = n(1, 6);
+      const d = n(1, 6);
+      return lessonGameInput(`[${a} ${b}; ${c} ${d}] матрицын детерминантыг ол.`, a * d - b * c);
+    }
+    case "linearSystems": {
+      const x = n(2, 8);
+      const y = n(1, 7);
+      return lessonGameChoice(`x + y = ${x + y}, x − y = ${x - y} системийн шийдийг ол.`, `x = ${x}, y = ${y}`, [
+        `x = ${x + 1}, y = ${y}`,
+        `x = ${x}, y = ${y + 1}`,
+        `x = ${x - 1}, y = ${y - 1}`,
+      ]);
+    }
+    case "arithmeticSequence": {
+      const first = n(1, 12);
+      const difference = n(2, 7);
+      return lessonGameInput(`${first}, ${first + difference}, ${first + 2 * difference}, … дарааллын дараагийн гишүүнийг ол.`, first + 3 * difference);
+    }
+    case "geometricSequence": {
+      const first = n(1, 4);
+      const ratio = n(2, 4);
+      return lessonGameInput(`${first}, ${first * ratio}, ${first * ratio ** 2}, … дарааллын дараагийн гишүүнийг ол.`, first * ratio ** 3);
+    }
+    case "series": {
+      const first = n(1, 8);
+      const difference = n(2, 5);
+      const count = n(4, 8);
+      return lessonGameInput(`${first} + ${first + difference} + … (${count} гишүүнтэй) цувааны нийлбэрийг ол.`, count * (2 * first + (count - 1) * difference) / 2);
+    }
+    case "geometricSeries":
+      return lessonGameInput("2 + 4 + 8 + 16 геометр цувааны нийлбэрийг ол.", 30);
+    case "sets":
+      return lessonGameChoice("A = {1, 2, 3}, B = {3, 4, 5}. A ∪ B олонлог хэдэн элементтэй вэ?", "5", ["3", "6", "2"]);
+    case "logic":
+      return lessonGameChoice("p үнэн, q худал үед p ∧ q ямар утгатай вэ?", "Худал", ["Үнэн"]);
+    case "simpleInterest": {
+      const principal = n(2, 10) * 1000;
+      const rate = n(3, 8);
+      const years = n(2, 5);
+      return lessonGameInput(`${principal}₮-ийг жилийн ${rate}%-ийн энгийн хүүтэй ${years} жил хадгалбал хүү хэд вэ?`, principal * rate * years / 100);
+    }
+    case "compoundInterest": {
+      const principal = n(2, 8) * 1000;
+      const years = n(2, 3);
+      return lessonGameInput(`${principal}₮-ийг жилийн 10%-ийн нийлмэл хүүтэй ${years} жил хадгалбал эцсийн дүн хэд вэ?`, principal * 1.1 ** years);
+    }
+    case "discountsAndTax": {
+      const price = n(2, 10) * 1000;
+      return lessonGameInput(`${price}₮-ийн барааг 20% хямдруулаад, шинэ үнэд 10% татвар нэмэв. Эцсийн үнийг ол.`, price * 0.8 * 1.1);
+    }
+    default:
+      throw new Error(`No topic game configured for lesson "${lessonKey}".`);
+  }
+}
+
+function updateLessonGameStats() {
+  document.getElementById("lesson-game-score").textContent = String(lessonGameState.score);
+  document.getElementById("lesson-game-streak").textContent = String(lessonGameState.streak);
+  document.getElementById("lesson-game-time").textContent = String(lessonGameState.remaining);
+}
+
+function resetLessonGame() {
+  window.clearInterval(lessonGameState.interval);
+  lessonGameState.interval = null;
+  lessonGameState.lessonKey = null;
+  lessonGameState.round = null;
+  lessonGameState.remaining = 60;
+  lessonGameState.score = 0;
+  lessonGameState.selected = [];
+  lessonGameState.streak = 0;
+  lessonGameState.active = false;
+  updateLessonGameStats();
+  document.getElementById("lesson-game-question").hidden = true;
+  const choices = document.getElementById("lesson-game-choices");
+  choices.replaceChildren();
+  choices.hidden = true;
+  const progress = document.getElementById("lesson-game-progress");
+  progress.textContent = "";
+  progress.hidden = true;
+  document.getElementById("lesson-game-slider-wrap").hidden = true;
+  document.getElementById("lesson-game-visual").hidden = true;
+  document.getElementById("lesson-game-form").hidden = true;
+  document.getElementById("lesson-game-answer").value = "";
+  document.getElementById("lesson-game-status").textContent = "Тоглоомоо эхлүүлээд бодож эхлээрэй.";
+  const startButton = document.getElementById("lesson-game-start");
+  startButton.hidden = false;
+  startButton.textContent = "Тоглоом эхлүүлэх";
+}
+
+function renderLessonGameRound() {
+  const round = lessonGameState.round;
+  const question = document.getElementById("lesson-game-question");
+  question.textContent = round.prompt;
+  question.hidden = false;
+  document.getElementById("lesson-game-description").textContent = {
+    input: "Бодлогыг бодоод хариугаа оруул.",
+    choice: "Сэдэвт тохирох зөв хариултыг сонго.",
+    sort: "Картуудыг зөв дарааллаар нэг нэгээр нь сонго.",
+    slider: "Утгыг тааруулаад батал.",
+  }[round.mode];
+
+  const form = document.getElementById("lesson-game-form");
+  const choices = document.getElementById("lesson-game-choices");
+  const progress = document.getElementById("lesson-game-progress");
+  const sliderWrap = document.getElementById("lesson-game-slider-wrap");
+  const visual = document.getElementById("lesson-game-visual");
+  const answerInput = document.getElementById("lesson-game-answer");
+  progress.textContent = "";
+  form.hidden = round.mode !== "input";
+  choices.replaceChildren();
+  choices.hidden = !["choice", "sort"].includes(round.mode);
+  progress.hidden = round.mode !== "sort";
+  sliderWrap.hidden = round.mode !== "slider";
+  visual.replaceChildren();
+  visual.hidden = !round.visual;
+  if (round.visual) {
+    visual.setAttribute("role", "img");
+    visual.setAttribute("aria-label", round.visual.type === "fraction"
+      ? "Тэнцүү хэсгүүдэд хуваасан дүрслэл."
+      : "Будсан хэсэгтэй хувь хэмжээг харуулсан дүрслэл.");
+  } else {
+    visual.removeAttribute("role");
+    visual.removeAttribute("aria-label");
+  }
+  lessonGameState.selected = [];
+
+  if (round.mode === "input") {
+    answerInput.value = "";
+    answerInput.focus();
+    return;
+  }
+
+  if (round.mode === "slider") {
+    const slider = document.getElementById("lesson-game-slider");
+    const sliderLabel = document.getElementById("lesson-game-slider-label");
+    slider.min = String(round.slider.min);
+    slider.max = String(round.slider.max);
+    slider.step = String(round.slider.step);
+    slider.value = String(round.slider.min);
+    slider.focus();
+    sliderLabel.textContent = round.slider.label;
+    updateLessonGameSliderValue();
+    if (round.visual?.type === "fraction") {
+      const bar = document.createElement("div");
+      bar.className = "lesson-game-fraction-bar";
+      for (let index = 0; index < round.visual.total; index += 1) {
+        const segment = document.createElement("span");
+        if (index < round.visual.filled) segment.classList.add("is-filled");
+        bar.append(segment);
+      }
+      visual.append(bar);
+    } else if (round.visual?.type === "percent") {
+      const grid = document.createElement("div");
+      grid.className = "lesson-game-percent-grid";
+      for (let index = 0; index < 20; index += 1) {
+        const cell = document.createElement("span");
+        if (index < round.visual.percent / 5) cell.classList.add("is-filled");
+        grid.append(cell);
+      }
+      visual.append(grid);
+    }
+    return;
+  }
+
+  const options = round.mode === "choice"
+    ? round.choices.map((choice) => ({ id: choice, label: choice }))
+    : round.cards.filter((card) => !lessonGameState.selected.includes(card.id));
+  options.forEach((option) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lesson-game-choice";
+    button.textContent = option.label;
+    if (round.mode === "choice") button.dataset.gameChoice = option.id;
+    else button.dataset.gameCard = option.id;
+    choices.append(button);
+  });
+  choices.querySelector("button")?.focus();
+}
+
+function updateLessonGameSliderValue() {
+  const slider = document.getElementById("lesson-game-slider");
+  const unit = lessonGameState.round?.slider.unit || "";
+  document.getElementById("lesson-game-slider-value").textContent = `${slider.value}${unit}`;
+}
+
+function submitLessonGameSlider() {
+  const round = lessonGameState.round;
+  if (!lessonGameState.active || round?.mode !== "slider") return;
+
+  const value = Number(document.getElementById("lesson-game-slider").value);
+  if (value === round.answer) {
+    awardLessonGamePoint();
+  } else {
+    lessonGameState.streak = 0;
+    updateLessonGameStats();
+    document.getElementById("lesson-game-status").textContent = "Ойрхон байна — хэмжээгээ өөрчлөөд дахин үзээрэй.";
+  }
+}
+
+function createLessonGameQuestion() {
+  lessonGameState.round = createTopicGameRound(lessonGameState.lessonKey);
+  renderLessonGameRound();
+}
+
+function awardLessonGamePoint() {
+  lessonGameState.score += 1;
+  lessonGameState.streak += 1;
+  updateLessonGameStats();
+  document.getElementById("lesson-game-status").textContent = "Зөв! Дараагийн сорил.";
+  createLessonGameQuestion();
+}
+
+function checkLessonGameChoice(value) {
+  const round = lessonGameState.round;
+  if (!lessonGameState.active || !round) return;
+
+  if (round.mode === "choice") {
+    if (value === round.answer) {
+      awardLessonGamePoint();
+    } else {
+      lessonGameState.streak = 0;
+      updateLessonGameStats();
+      document.getElementById("lesson-game-status").textContent = "Арай биш ээ — өөр сонголт туршаарай.";
+    }
+    return;
+  }
+
+  const expected = round.answer[lessonGameState.selected.length];
+  if (value !== expected) {
+    lessonGameState.selected = [];
+    lessonGameState.streak = 0;
+    updateLessonGameStats();
+    document.getElementById("lesson-game-progress").textContent = "Дараалал буруу байна. Дахин эхлүүлээрэй.";
+    document.getElementById("lesson-game-status").textContent = "Дарааллыг дахин оролдоорой.";
+    renderLessonGameRound();
+    return;
+  }
+
+  lessonGameState.selected.push(value);
+  const cardLabels = new Map(round.cards.map((card) => [card.id, card.label]));
+  document.getElementById("lesson-game-progress").textContent =
+    lessonGameState.selected.map((id) => cardLabels.get(id)).join(" → ");
+  if (lessonGameState.selected.length === round.answer.length) {
+    awardLessonGamePoint();
+    return;
+  }
+
+  document.getElementById("lesson-game-status").textContent = "Зөв! Дараагийн картыг сонго.";
+  const choices = document.getElementById("lesson-game-choices");
+  choices.replaceChildren();
+  round.cards.filter((card) => !lessonGameState.selected.includes(card.id)).forEach((card) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "lesson-game-choice";
+    button.textContent = card.label;
+    button.dataset.gameCard = card.id;
+    choices.append(button);
+  });
+  choices.querySelector("button")?.focus();
+}
+
+function finishLessonGame() {
+  window.clearInterval(lessonGameState.interval);
+  lessonGameState.interval = null;
+  lessonGameState.active = false;
+  lessonGameState.round = null;
+  document.getElementById("lesson-game-question").hidden = true;
+  document.getElementById("lesson-game-choices").hidden = true;
+  document.getElementById("lesson-game-progress").hidden = true;
+  document.getElementById("lesson-game-slider-wrap").hidden = true;
+  document.getElementById("lesson-game-visual").hidden = true;
+  document.getElementById("lesson-game-form").hidden = true;
+  document.getElementById("lesson-game-status").textContent =
+    `Цаг дууслаа! ${lessonGameState.score} сорилыг зөв гүйцэтгэлээ. Дахин тоглох уу?`;
+  const startButton = document.getElementById("lesson-game-start");
+  startButton.hidden = false;
+  startButton.textContent = "Дахин тоглох";
+}
+
+function startLessonGame() {
+  const lessonKey = lessonGameState.lessonKey;
+  if (!lessonKey) {
+    throw new Error("Cannot start the topic game without an active lesson.");
+  }
+  resetLessonGame();
+  lessonGameState.lessonKey = lessonKey;
+  lessonGameState.active = true;
+  document.getElementById("lesson-game-start").hidden = true;
+  document.getElementById("lesson-game-status").textContent = "Зөв хариулт бүр оноо нэмнэ. Амжилт!";
+  createLessonGameQuestion();
+  lessonGameState.interval = window.setInterval(() => {
+    lessonGameState.remaining -= 1;
+    updateLessonGameStats();
+    if (lessonGameState.remaining <= 0) finishLessonGame();
+  }, 1000);
+}
+
+document.getElementById("lesson-game-start").addEventListener("click", startLessonGame);
+document.getElementById("lesson-game-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!lessonGameState.active || lessonGameState.round?.mode !== "input") return;
+
+  const answerInput = document.getElementById("lesson-game-answer");
+  if (Math.abs(answerInput.valueAsNumber - lessonGameState.round.answer) < 1e-9) {
+    awardLessonGamePoint();
+  } else {
+    lessonGameState.streak = 0;
+    updateLessonGameStats();
+    document.getElementById("lesson-game-status").textContent = "Арай биш ээ — дахин бодоод үзээрэй.";
+  }
+
+  answerInput.value = "";
+  answerInput.focus();
+});
+document.getElementById("lesson-game-choices").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+
+  if (lessonGameState.round?.mode === "sort") {
+    checkLessonGameChoice(button.dataset.gameCard);
+  } else {
+    checkLessonGameChoice(button.dataset.gameChoice);
+  }
+});
+document.getElementById("lesson-game-slider").addEventListener("input", updateLessonGameSliderValue);
+document.getElementById("lesson-game-slider-submit").addEventListener("click", submitLessonGameSlider);
+
 function renderStudyGuide(lessonKey) {
   const guide = window.lessonStudyGuides[lessonKey];
   const section = document.getElementById("lesson-study-guide");
   section.hidden = !guide;
-  section.querySelector("details").open = false;
   if (!guide) return;
 
-  document.getElementById("lesson-study-focus").textContent = guide.focus;
-  document.getElementById("lesson-study-strategy").textContent = guide.strategy;
-  document.getElementById("lesson-self-check-question").textContent = guide.check.question;
-  document.getElementById("lesson-self-check-answer").textContent = `Хариу: ${guide.check.answer}`;
-  document.getElementById("lesson-self-check-explanation").textContent = guide.check.explanation;
+  window.mathRender.text(document.getElementById("lesson-study-focus"), guide.focus);
+  window.mathRender.text(document.getElementById("lesson-study-strategy"), guide.strategy);
 
   [
     ["lesson-study-objectives", guide.objectives],
@@ -746,7 +1563,7 @@ function renderStudyGuide(lessonKey) {
     list.replaceChildren();
     entries.forEach((entry) => {
       const item = document.createElement("li");
-      item.textContent = entry;
+      window.mathRender.text(item, entry);
       list.append(item);
     });
   });
@@ -819,7 +1636,7 @@ function setTheme(theme) {
   const dark = theme === "dark";
   themeButton.textContent = dark ? "☀" : "☾";
   themeButton.setAttribute("aria-label", dark ? "Цайвар горим асаах" : "Харанхуй горим асаах");
-  themeMeta.content = dark ? "#704985" : "#b175d1";
+  themeMeta.content = dark ? "#c995e6" : "#a45fc9";
   try {
     localStorage.setItem("toono-theme", theme);
   } catch (error) {
@@ -839,6 +1656,7 @@ themeButton.addEventListener("click", () => {
 });
 
 function showHome() {
+  resetLessonGame();
   lessonView.hidden = true;
   introView.hidden = false;
   document.querySelector(".breadcrumb").innerHTML = "<strong>MEXT</strong> <span aria-hidden=\"true\">·</span> Он жилийн шалгалтууд";
@@ -850,47 +1668,55 @@ function showHome() {
 }
 
 function showLesson(lessonKey, categoryKey, activeButton) {
+  resetLessonGame();
+  lessonGameState.lessonKey = lessonKey;
   const lesson = lessons[lessonKey];
   const category = categories[categoryKey];
+  window.mathRender.reset(lessonView);
   document.querySelector(".breadcrumb").innerHTML = "<strong>Математик</strong> <span aria-hidden=\"true\">·</span> Монгол хэлээр";
 
   document.getElementById("lesson-symbol").textContent = lesson.symbol;
   document.getElementById("lesson-category").textContent = category.title;
   document.getElementById("lesson-title").textContent = lesson.title;
-  document.getElementById("lesson-summary").textContent = lesson.summary;
-  document.getElementById("lesson-explanation").textContent = lesson.explanation;
-  document.getElementById("lesson-example-text").textContent = lesson.example;
+  document.getElementById("lesson-game-title").textContent = `${lesson.title} — тоглоом`;
+  document.getElementById("lesson-game-description").textContent = `${lesson.title} сэдвийг тоглоомоор бататгаарай.`;
+  document.getElementById("lesson-explanation-symbol").textContent = lesson.symbol;
+  window.mathRender.text(document.getElementById("lesson-summary"), lesson.summary);
+  window.mathRender.text(document.getElementById("lesson-explanation"), lesson.explanation);
+  window.mathRender.text(document.getElementById("lesson-example-text"), lesson.example);
   renderLessonIllustration(lessonKey);
   renderWorkedExample(lessonKey);
+  renderPracticeProblems(lessonKey);
   renderStudyGuide(lessonKey);
 
   const formulaCard = document.getElementById("lesson-formula-card");
   formulaCard.hidden = !lesson.formula;
-  document.getElementById("lesson-formula").textContent = lesson.formula || "";
+  window.mathRender.formula(document.getElementById("lesson-formula"), lesson.formula || "");
   const formulaNote = document.getElementById("lesson-formula-note");
-  formulaNote.textContent = lesson.formulaNote || "";
+  window.mathRender.text(formulaNote, lesson.formulaNote || "");
   formulaNote.hidden = !lesson.formulaNote;
 
   const detailCard = document.getElementById("lesson-detail-card");
   detailCard.hidden = !lesson.detail && !lesson.points?.length;
   const detailText = document.getElementById("lesson-detail-text");
-  detailText.textContent = lesson.detail || "";
+  window.mathRender.text(detailText, lesson.detail || "");
   detailText.hidden = !lesson.detail;
   const points = document.getElementById("lesson-points");
   points.replaceChildren();
   (lesson.points || []).forEach((point) => {
     const item = document.createElement("li");
-    item.textContent = point;
+    window.mathRender.text(item, point);
     points.append(item);
   });
 
   introView.hidden = true;
   lessonView.hidden = false;
+  window.mathRender.typeset(lessonView);
   courseNav.querySelectorAll(".lesson-link").forEach((link) => {
     link.classList.remove("active");
     link.removeAttribute("aria-current");
   });
-  activeButton.closest(".course-group").open = true;
+  activeButton.closest(".course-group").open = !window.matchMedia("(max-width: 680px)").matches;
   activeButton.classList.add("active");
   activeButton.setAttribute("aria-current", "page");
   history.replaceState(null, "", `#${lessonKey}`);
